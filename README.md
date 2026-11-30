@@ -30,7 +30,7 @@ Les données sont en mémoire. Choisissez un profil sur l'écran de connexion et
 ## Base de données
 
 1. Appliquer `supabase/migrations/202611240001_initial_schema.sql` , `202611240002_late_minutes.sql`, `202611300001_review_fixes.sql` puis `202611300002_integrity_rules.sql` dans le SQL Editor du projet.
-2. (Optionnel, environnement de développement) appliquer `supabase/seed.sql`.
+2. (Optionnel, environnement de développement) appliquer `supabase/seed.sql`. Les séances du seed sont datées du jour de l'import : avant une démonstration, exécuter `supabase/refresh_demo_dates.sql` pour les ramener à aujourd'hui (les heures restent identiques, le script peut être relancé sans risque).
 3. Créer les comptes Auth et attribuer le rôle dans **`app_metadata`**, jamais `user_metadata` (modifiable par l'utilisateur) :
 
 ```sql
