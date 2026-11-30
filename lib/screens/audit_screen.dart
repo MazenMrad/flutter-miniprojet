@@ -28,40 +28,49 @@ class AuditScreen extends StatelessWidget {
                 child: Center(child: CircularProgressIndicator()),
               )
             else if (data.audit.isEmpty)
-              const EmptyState('Aucune opération enregistrée.', icon: Icons.history_toggle_off)
+              const EmptyState(
+                'Aucune opération enregistrée.',
+                icon: Icons.history_toggle_off,
+              )
             else
-              ...data.audit.map((entry) => Card(
-                    child: ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                        child: Icon(_icon(entry.action), color: AppColors.primary, size: 20),
-                      ),
-                      title: Text(
-                        '${entry.action}  •  ${entry.entityType}',
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      subtitle: Text(
-                        '${data.profileName(entry.actorId ?? '')}'
-                        '  •  ${formatDate(entry.createdAt)} ${formatTime(entry.createdAt)}'
-                        '  •  ${entry.entityId}',
-                      ),
-                      onTap: () => showDialog(
-                        context: context,
-                        builder: (_) => AlertDialog(
-                          title: const Text('Détail de l’opération'),
-                          content: SingleChildScrollView(
-                            child: Text(entry.details.toString()),
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(context),
-                              child: const Text('Fermer'),
-                            ),
-                          ],
-                        ),
+              ...data.audit.map(
+                (entry) => Card(
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: AppColors.primary.withValues(alpha: 0.1),
+                      child: Icon(
+                        _icon(entry.action),
+                        color: AppColors.primary,
+                        size: 20,
                       ),
                     ),
-                  )),
+                    title: Text(
+                      '${entry.action}  •  ${entry.entityType}',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(
+                      '${data.profileName(entry.actorId ?? '')}'
+                      '  •  ${formatDate(entry.createdAt)} ${formatTime(entry.createdAt)}'
+                      '  •  ${entry.entityId}',
+                    ),
+                    onTap: () => showDialog(
+                      context: context,
+                      builder: (_) => AlertDialog(
+                        title: const Text('Détail de l’opération'),
+                        content: SingleChildScrollView(
+                          child: Text(entry.details.toString()),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text('Fermer'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -69,9 +78,9 @@ class AuditScreen extends StatelessWidget {
   }
 
   IconData _icon(String action) => switch (action) {
-        'INSERT' => Icons.add_circle_outline,
-        'UPDATE' => Icons.edit_outlined,
-        'DELETE' => Icons.delete_outline,
-        _ => Icons.info_outline,
-      };
+    'INSERT' => Icons.add_circle_outline,
+    'UPDATE' => Icons.edit_outlined,
+    'DELETE' => Icons.delete_outline,
+    _ => Icons.info_outline,
+  };
 }

@@ -16,7 +16,9 @@ void main() {
 
   test('student can declare attendance and it becomes pending', () async {
     final repo = DemoAttendanceRepository();
-    final student = (await repo.getProfiles()).firstWhere((p) => p.id == 'student-1');
+    final student = (await repo.getProfiles()).firstWhere(
+      (p) => p.id == 'student-1',
+    );
     final record = await repo.declareAttendance(
       user: student,
       sessionId: 'session-5',
@@ -30,7 +32,9 @@ void main() {
 
   test('validated declaration cannot be edited by a student', () async {
     final repo = DemoAttendanceRepository();
-    final student = (await repo.getProfiles()).firstWhere((p) => p.id == 'student-1');
+    final student = (await repo.getProfiles()).firstWhere(
+      (p) => p.id == 'student-1',
+    );
     expect(
       () => repo.declareAttendance(
         user: student,
@@ -68,7 +72,9 @@ void main() {
   test('accepted claim excuses the absence so it no longer counts', () async {
     final repo = DemoAttendanceRepository();
     final provider = AttendanceProvider(repo);
-    final director = (await repo.getProfiles()).firstWhere((p) => p.role == AppRole.director);
+    final director = (await repo.getProfiles()).firstWhere(
+      (p) => p.role == AppRole.director,
+    );
     await provider.load(director);
     final before = provider.records.firstWhere((r) => r.id == 'r1');
     expect(provider.isEffectiveAbsence(before), isTrue);
@@ -86,7 +92,9 @@ void main() {
 
   test('rejected claim keeps the absence', () async {
     final repo = DemoAttendanceRepository();
-    final director = (await repo.getProfiles()).firstWhere((p) => p.role == AppRole.director);
+    final director = (await repo.getProfiles()).firstWhere(
+      (p) => p.role == AppRole.director,
+    );
     await repo.decideClaim(
       user: director,
       claimId: 'claim-1',
@@ -121,7 +129,9 @@ void main() {
 
   test('director cannot change a claim already decided', () async {
     final repo = DemoAttendanceRepository();
-    final director = (await repo.getProfiles()).firstWhere((p) => p.role == AppRole.director);
+    final director = (await repo.getProfiles()).firstWhere(
+      (p) => p.role == AppRole.director,
+    );
     await repo.decideClaim(
       user: director,
       claimId: 'claim-1',
@@ -137,6 +147,55 @@ void main() {
       ),
       throwsA(isA<Exception>()),
     );
+  });
+
+  test('only an approved absence can be contested', () async {
+    final repo = DemoAttendanceRepository();
+    final student = (await repo.getProfiles()).firstWhere(
+      (p) => p.id == 'student-1',
+    );
+    // r2 is "present" and r3 is a pending absence: neither can be contested.
+    for (final recordId in ['r2', 'r3']) {
+      expect(
+        () => repo.submitClaim(
+          user: student,
+          recordId: recordId,
+          reason: 'Motif valable ici.',
+        ),
+        throwsA(isA<RepositoryException>()),
+        reason: recordId,
+      );
+    }
+  });
+
+  test('a record can only have one claim', () async {
+    final repo = DemoAttendanceRepository();
+    final student = (await repo.getProfiles()).firstWhere(
+      (p) => p.id == 'student-1',
+    );
+    // r1 already has claim-1 in the demo data.
+    expect(
+      () => repo.submitClaim(
+        user: student,
+        recordId: 'r1',
+        reason: 'Deuxième réclamation.',
+      ),
+      throwsA(isA<RepositoryException>()),
+    );
+  });
+
+  test('class members come from enrollments', () async {
+    final repo = DemoAttendanceRepository();
+    final provider = AttendanceProvider(repo);
+    final teacher = (await repo.getProfiles()).firstWhere(
+      (p) => p.id == 'teacher-1',
+    );
+    await provider.load(teacher);
+    expect(provider.studentsInClass('c1').map((p) => p.id), [
+      'student-2',
+      'student-1',
+    ]);
+    expect(provider.studentsInClass('c2').map((p) => p.id), ['student-3']);
   });
 
   test('every write is recorded in the audit log', () async {
@@ -162,7 +221,12 @@ void main() {
 
   test('role comes from app_metadata, not from profiles.role', () {
     const profiles = [
-      Profile(id: 'u1', fullName: 'Lina Benali', role: AppRole.director, classId: 'c1'),
+      Profile(
+        id: 'u1',
+        fullName: 'Lina Benali',
+        role: AppRole.director,
+        classId: 'c1',
+      ),
     ];
     final user = AuthProvider.resolveProfile(
       id: 'u1',
@@ -201,77 +265,100 @@ void main() {
     expect(user.fullName, 'karim');
   });
 
-  test('teacher can correct a declaration that was already validated', () async {
-    final repo = DemoAttendanceRepository();
-    final teacher = (await repo.getProfiles()).firstWhere((p) => p.id == 'teacher-1');
-    final corrected = await repo.declareAttendance(
-      user: teacher,
-      sessionId: 'session-2',
-      studentId: 'student-2',
-      status: AttendanceStatus.absent,
-    );
-    expect(corrected.status, AttendanceStatus.absent);
-    expect(corrected.validation, ValidationStatus.approved);
-  });
+  test(
+    'teacher can correct a declaration that was already validated',
+    () async {
+      final repo = DemoAttendanceRepository();
+      final teacher = (await repo.getProfiles()).firstWhere(
+        (p) => p.id == 'teacher-1',
+      );
+      final corrected = await repo.declareAttendance(
+        user: teacher,
+        sessionId: 'session-2',
+        studentId: 'student-2',
+        status: AttendanceStatus.absent,
+      );
+      expect(corrected.status, AttendanceStatus.absent);
+      expect(corrected.validation, ValidationStatus.approved);
+    },
+  );
 
-  test('late threshold rule turns long lateness into an effective absence', () async {
-    final repo = DemoAttendanceRepository();
-    final provider = AttendanceProvider(repo);
-    final profiles = await repo.getProfiles();
-    final student = profiles.firstWhere((p) => p.id == 'student-1');
-    final teacher = profiles.firstWhere((p) => p.id == 'teacher-1');
-    await provider.load(student);
-    await provider.declare(
-      user: student,
-      sessionId: 'session-5',
-      studentId: student.id,
-      status: AttendanceStatus.late,
-      lateMinutes: 30,
-    );
-    final record = provider.records.firstWhere((r) => r.sessionId == 'session-5');
-    await repo.validateAttendance(
-      user: teacher,
-      recordId: record.id,
-      validation: ValidationStatus.approved,
-    );
-    await provider.load(student);
-    final validated = provider.records.firstWhere((r) => r.sessionId == 'session-5');
-    expect(provider.isEffectiveAbsence(validated), isTrue);
+  test(
+    'late threshold rule turns long lateness into an effective absence',
+    () async {
+      final repo = DemoAttendanceRepository();
+      final provider = AttendanceProvider(repo);
+      final profiles = await repo.getProfiles();
+      final student = profiles.firstWhere((p) => p.id == 'student-1');
+      final teacher = profiles.firstWhere((p) => p.id == 'teacher-1');
+      await provider.load(student);
+      await provider.declare(
+        user: student,
+        sessionId: 'session-5',
+        studentId: student.id,
+        status: AttendanceStatus.late,
+        lateMinutes: 30,
+      );
+      final record = provider.records.firstWhere(
+        (r) => r.sessionId == 'session-5',
+      );
+      await repo.validateAttendance(
+        user: teacher,
+        recordId: record.id,
+        validation: ValidationStatus.approved,
+      );
+      await provider.load(student);
+      final validated = provider.records.firstWhere(
+        (r) => r.sessionId == 'session-5',
+      );
+      expect(provider.isEffectiveAbsence(validated), isTrue);
 
-    await provider.declare(
-      user: teacher,
-      sessionId: 'session-5',
-      studentId: student.id,
-      status: AttendanceStatus.late,
-      lateMinutes: 5,
-    );
-    await provider.load(student);
-    final corrected = provider.records.firstWhere((r) => r.sessionId == 'session-5');
-    expect(provider.isEffectiveAbsence(corrected), isFalse);
-  });
+      await provider.declare(
+        user: teacher,
+        sessionId: 'session-5',
+        studentId: student.id,
+        status: AttendanceStatus.late,
+        lateMinutes: 5,
+      );
+      await provider.load(student);
+      final corrected = provider.records.firstWhere(
+        (r) => r.sessionId == 'session-5',
+      );
+      expect(provider.isEffectiveAbsence(corrected), isFalse);
+    },
+  );
 
-  test('claim delay rule rejects contestations outside the allowed window', () async {
-    final repo = DemoAttendanceRepository();
-    final provider = AttendanceProvider(repo);
-    final profiles = await repo.getProfiles();
-    final director = profiles.firstWhere((p) => p.role == AppRole.director);
-    final student = profiles.firstWhere((p) => p.id == 'student-1');
-    await provider.load(director);
-    await provider.updateRule(user: director, key: 'claim_delay_days', value: '-1');
-    await provider.load(student);
-    final ok = await provider.submitClaim(
-      user: student,
-      recordId: 'r1',
-      reason: 'Motif suffisamment détaillé pour être accepté.',
-    );
-    expect(ok, isFalse);
-    expect(provider.error, contains('Délai de réclamation dépassé'));
-  });
+  test(
+    'claim delay rule rejects contestations outside the allowed window',
+    () async {
+      final repo = DemoAttendanceRepository();
+      final provider = AttendanceProvider(repo);
+      final profiles = await repo.getProfiles();
+      final director = profiles.firstWhere((p) => p.role == AppRole.director);
+      final student = profiles.firstWhere((p) => p.id == 'student-1');
+      await provider.load(director);
+      await provider.updateRule(
+        user: director,
+        key: 'claim_delay_days',
+        value: '-1',
+      );
+      await provider.load(student);
+      final ok = await provider.submitClaim(
+        user: student,
+        recordId: 'r1',
+        reason: 'Motif suffisamment détaillé pour être accepté.',
+      );
+      expect(ok, isFalse);
+      expect(provider.error, contains('Délai de réclamation dépassé'));
+    },
+  );
 
   test('director detects students above the absence limit', () async {
     final repo = DemoAttendanceRepository();
     final provider = AttendanceProvider(repo);
-    final director = (await repo.getProfiles()).firstWhere((p) => p.role == AppRole.director);
+    final director = (await repo.getProfiles()).firstWhere(
+      (p) => p.role == AppRole.director,
+    );
     await provider.load(director);
     await provider.updateRule(user: director, key: 'max_absences', value: '0');
     await provider.load(director);
@@ -282,7 +369,9 @@ void main() {
 
   test('student statistics reflect own records only', () async {
     final repo = DemoAttendanceRepository();
-    final student = (await repo.getProfiles()).firstWhere((p) => p.id == 'student-1');
+    final student = (await repo.getProfiles()).firstWhere(
+      (p) => p.id == 'student-1',
+    );
     final stats = await repo.getStats(user: student);
     expect(stats.totalRecords, 3);
     expect(stats.rate, closeTo(1 / 3, 0.001));

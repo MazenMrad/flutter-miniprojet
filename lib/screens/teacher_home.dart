@@ -20,7 +20,10 @@ class TeacherHomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Validation des présences'),
         actions: [
-          IconButton(onPressed: data.refresh, icon: const Icon(Icons.refresh_outlined)),
+          IconButton(
+            onPressed: data.refresh,
+            icon: const Icon(Icons.refresh_outlined),
+          ),
         ],
       ),
       body: RefreshIndicator(
@@ -34,13 +37,20 @@ class TeacherHomeScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(20),
                 child: Row(
                   children: [
-                    const Icon(Icons.fact_check_outlined, color: Colors.white, size: 40),
+                    const Icon(
+                      Icons.fact_check_outlined,
+                      color: Colors.white,
+                      size: 40,
+                    ),
                     const SizedBox(width: 16),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Déclarations à valider', style: TextStyle(color: Colors.white70)),
+                          const Text(
+                            'Déclarations à valider',
+                            style: TextStyle(color: Colors.white70),
+                          ),
                           Text(
                             '${pending.length}',
                             style: const TextStyle(
@@ -55,7 +65,10 @@ class TeacherHomeScreen extends StatelessWidget {
                     Text(
                       '${data.stats.present} présences\n${data.stats.absent} absences',
                       textAlign: TextAlign.right,
-                      style: const TextStyle(color: Colors.white70, fontSize: 12),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                      ),
                     ),
                   ],
                 ),
@@ -70,9 +83,14 @@ class TeacherHomeScreen extends StatelessWidget {
                 child: Center(child: CircularProgressIndicator()),
               )
             else if (pending.isEmpty)
-              const EmptyState('Toutes les déclarations sont traitées.', icon: Icons.check_circle_outline)
+              const EmptyState(
+                'Toutes les déclarations sont traitées.',
+                icon: Icons.check_circle_outline,
+              )
             else
-              ...pending.map((record) => _PendingTile(record: record, user: auth.user!)),
+              ...pending.map(
+                (record) => _PendingTile(record: record, user: auth.user!),
+              ),
           ],
         ),
       ),
@@ -86,7 +104,10 @@ class _PendingTile extends StatelessWidget {
   final AttendanceRecord record;
   final Profile user;
 
-  Future<void> _decide(BuildContext context, ValidationStatus validation) async {
+  Future<void> _decide(
+    BuildContext context,
+    ValidationStatus validation,
+  ) async {
     final data = context.read<AttendanceProvider>();
     final ok = await data.validate(
       user: user,
@@ -94,10 +115,12 @@ class _PendingTile extends StatelessWidget {
       validation: validation,
     );
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(ok ? data.notice ?? 'Validé.' : data.error ?? 'Erreur'),
-      backgroundColor: ok ? AppColors.success : AppColors.danger,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(ok ? data.notice ?? 'Validé.' : data.error ?? 'Erreur'),
+        backgroundColor: ok ? AppColors.success : AppColors.danger,
+      ),
+    );
   }
 
   @override
@@ -112,14 +135,18 @@ class _PendingTile extends StatelessWidget {
     }
     return Card(
       child: ListTile(
-        leading: CircleAvatar(child: Text(data.profileName(record.studentId)[0])),
+        leading: CircleAvatar(
+          child: Text(data.profileName(record.studentId)[0]),
+        ),
         title: Text(
           data.profileName(record.studentId),
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
-        subtitle: Text(session == null
-            ? formatDate(record.declaredAt)
-            : '${data.subjectName(session.subjectId)}  •  ${formatDate(session.startsAt)}'),
+        subtitle: Text(
+          session == null
+              ? formatDate(record.declaredAt)
+              : '${data.subjectName(session.subjectId)}  •  ${formatDate(session.startsAt)}',
+        ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -127,7 +154,10 @@ class _PendingTile extends StatelessWidget {
             const SizedBox(width: 4),
             IconButton(
               tooltip: 'Approuver',
-              icon: const Icon(Icons.check_circle_outline, color: AppColors.success),
+              icon: const Icon(
+                Icons.check_circle_outline,
+                color: AppColors.success,
+              ),
               onPressed: () => _decide(context, ValidationStatus.approved),
             ),
             IconButton(

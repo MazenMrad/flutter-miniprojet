@@ -51,10 +51,14 @@ class _AppShellState extends State<AppShell> {
     final message = data.error ?? data.notice;
     if (message == null || message == _lastMessage || !mounted) return;
     _lastMessage = message;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(message),
-      backgroundColor: data.error == null ? AppColors.success : AppColors.danger,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: data.error == null
+            ? AppColors.success
+            : AppColors.danger,
+      ),
+    );
   }
 
   @override
@@ -75,7 +79,11 @@ class _AppShellState extends State<AppShell> {
               bottom: false,
               child: Row(
                 children: [
-                  const Icon(Icons.school_rounded, color: Colors.white, size: 22),
+                  const Icon(
+                    Icons.school_rounded,
+                    color: Colors.white,
+                    size: 22,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -83,25 +91,43 @@ class _AppShellState extends State<AppShell> {
                       children: [
                         Text(
                           user.fullName,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         Text(
                           '${user.role.label}  •  Mode ${auth.modeLabel}',
-                          style: const TextStyle(color: Colors.white70, fontSize: 11),
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 11,
+                          ),
                         ),
                       ],
                     ),
                   ),
                   TextButton.icon(
                     onPressed: auth.signOut,
-                    icon: const Icon(Icons.logout, color: Colors.white, size: 18),
-                    label: const Text('Déconnexion', style: TextStyle(color: Colors.white)),
+                    icon: const Icon(
+                      Icons.logout,
+                      color: Colors.white,
+                      size: 18,
+                    ),
+                    label: const Text(
+                      'Déconnexion',
+                      style: TextStyle(color: Colors.white),
+                    ),
                   ),
                 ],
               ),
             ),
           ),
-          Expanded(child: IndexedStack(index: _tab, children: tabs.map((t) => t.screen).toList())),
+          Expanded(
+            child: IndexedStack(
+              index: _tab,
+              children: tabs.map((t) => t.screen).toList(),
+            ),
+          ),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -111,44 +137,70 @@ class _AppShellState extends State<AppShell> {
           context.read<AttendanceProvider>().clearMessages();
         },
         destinations: tabs
-            .map((t) => NavigationDestination(
-                  icon: Icon(t.icon),
-                  selectedIcon: Icon(t.selectedIcon),
-                  label: t.label,
-                ))
+            .map(
+              (t) => NavigationDestination(
+                icon: Icon(t.icon),
+                selectedIcon: Icon(t.selectedIcon),
+                label: t.label,
+              ),
+            )
             .toList(),
       ),
     );
   }
 
   List<_Tab> _tabsFor(AppRole role) {
-    const audit = _Tab('Audit', Icons.history_outlined, Icons.history, AuditScreen());
-    final timetable = _Tab('Emploi du temps', Icons.calendar_month_outlined,
-        Icons.calendar_month, const TimetableScreen());
-    const claims = _Tab('Réclamations', Icons.forum_outlined, Icons.forum, ClaimsScreen());
-    const validation = _Tab('Validation', Icons.fact_check_outlined, Icons.fact_check, TeacherHomeScreen());
+    const audit = _Tab(
+      'Audit',
+      Icons.history_outlined,
+      Icons.history,
+      AuditScreen(),
+    );
+    final timetable = _Tab(
+      'Emploi du temps',
+      Icons.calendar_month_outlined,
+      Icons.calendar_month,
+      const TimetableScreen(),
+    );
+    const claims = _Tab(
+      'Réclamations',
+      Icons.forum_outlined,
+      Icons.forum,
+      ClaimsScreen(),
+    );
+    const validation = _Tab(
+      'Validation',
+      Icons.fact_check_outlined,
+      Icons.fact_check,
+      TeacherHomeScreen(),
+    );
 
     return switch (role) {
       AppRole.student => [
-          const _Tab('Accueil', Icons.home_outlined, Icons.home, StudentHomeScreen()),
-          timetable,
-          claims,
-          audit,
-        ],
-      AppRole.teacher => [
-          validation,
-          timetable,
-          claims,
-          audit,
-        ],
+        const _Tab(
+          'Accueil',
+          Icons.home_outlined,
+          Icons.home,
+          StudentHomeScreen(),
+        ),
+        timetable,
+        claims,
+        audit,
+      ],
+      AppRole.teacher => [validation, timetable, claims, audit],
       AppRole.director => [
-          const _Tab('Supervision', Icons.dashboard_outlined, Icons.dashboard, DirectorHomeScreen()),
-          timetable,
-          validation,
-          claims,
-          const _Tab('Règles', Icons.rule_outlined, Icons.rule, RulesScreen()),
-          audit,
-        ],
+        const _Tab(
+          'Supervision',
+          Icons.dashboard_outlined,
+          Icons.dashboard,
+          DirectorHomeScreen(),
+        ),
+        timetable,
+        validation,
+        claims,
+        const _Tab('Règles', Icons.rule_outlined, Icons.rule, RulesScreen()),
+        audit,
+      ],
     };
   }
 }

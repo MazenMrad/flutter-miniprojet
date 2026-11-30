@@ -17,6 +17,9 @@ abstract class AttendanceRepository {
 
   Future<List<Profile>> getProfiles();
 
+  /// Enrollments visible to the user (own, own classes, or all for the director).
+  Future<List<Enrollment>> getEnrollments();
+
   Future<List<ClassSession>> getSessions({required Profile user});
 
   Future<List<AttendanceRecord>> getRecordsForStudent(String studentId);
@@ -58,7 +61,11 @@ abstract class AttendanceRepository {
 
   Future<List<InstitutionRule>> getRules();
 
-  Future<void> updateRule({required Profile user, required String key, required String value});
+  Future<void> updateRule({
+    required Profile user,
+    required String key,
+    required String value,
+  });
 
   Future<AttendanceStats> getStats({required Profile user});
 }

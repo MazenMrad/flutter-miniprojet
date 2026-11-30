@@ -12,6 +12,7 @@ class AttendanceProvider extends ChangeNotifier {
   List<SchoolClass> _classes = const [];
   List<SubjectInfo> _subjects = const [];
   List<Profile> _profiles = const [];
+  List<Enrollment> _enrollments = const [];
   List<ClassSession> _sessions = const [];
   List<AttendanceRecord> _records = const [];
   List<Claim> _claims = const [];
@@ -42,17 +43,32 @@ class AttendanceProvider extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      _classes = await _repository.getClasses();
-      _subjects = await _repository.getSubjects();
-      _profiles = await _repository.getProfiles();
-      _sessions = await _repository.getSessions(user: user);
-      _records = user.role == AppRole.student
-          ? await _repository.getRecordsForStudent(user.id)
-          : await _repository.getAllRecords();
-      _claims = await _repository.getClaims(user: user);
-      _rules = await _repository.getRules();
-      _audit = await _repository.getAuditLog(user: user);
-      _stats = await _repository.getStats(user: user);
+      // The queries do not depend on each other, so they run in parallel:
+      // one round-trip of waiting instead of ten in a row.
+      final results = await Future.wait<Object>([
+        _repository.getClasses(),
+        _repository.getSubjects(),
+        _repository.getProfiles(),
+        _repository.getEnrollments(),
+        _repository.getSessions(user: user),
+        user.role == AppRole.student
+            ? _repository.getRecordsForStudent(user.id)
+            : _repository.getAllRecords(),
+        _repository.getClaims(user: user),
+        _repository.getRules(),
+        _repository.getAuditLog(user: user),
+        _repository.getStats(user: user),
+      ]);
+      _classes = results[0] as List<SchoolClass>;
+      _subjects = results[1] as List<SubjectInfo>;
+      _profiles = results[2] as List<Profile>;
+      _enrollments = results[3] as List<Enrollment>;
+      _sessions = results[4] as List<ClassSession>;
+      _records = results[5] as List<AttendanceRecord>;
+      _claims = results[6] as List<Claim>;
+      _rules = results[7] as List<InstitutionRule>;
+      _audit = results[8] as List<AuditEntry>;
+      _stats = results[9] as AttendanceStats;
     } catch (e) {
       _error = e.toString();
     } finally {
@@ -66,7 +82,10 @@ class AttendanceProvider extends ChangeNotifier {
     if (user != null) await load(user);
   }
 
-  Future<bool> _action(String successMessage, Future<void> Function() action) async {
+  Future<bool> _action(
+    String successMessage,
+    Future<void> Function() action,
+  ) async {
     _error = null;
     _notice = null;
     notifyListeners();
@@ -88,78 +107,90 @@ class AttendanceProvider extends ChangeNotifier {
     required String studentId,
     required AttendanceStatus status,
     int? lateMinutes,
-  }) =>
-      _action('Déclaration enregistrée.', () => _repository.declareAttendance(
-            user: user,
-            sessionId: sessionId,
-            studentId: studentId,
-            status: status,
-            lateMinutes: lateMinutes,
-          ));
+  }) => _action(
+    'Déclaration enregistrée.',
+    () => _repository.declareAttendance(
+      user: user,
+      sessionId: sessionId,
+      studentId: studentId,
+      status: status,
+      lateMinutes: lateMinutes,
+    ),
+  );
 
   Future<bool> validate({
     required Profile user,
     required String recordId,
     required ValidationStatus validation,
-  }) =>
-      _action('Déclaration validée.', () => _repository.validateAttendance(
-            user: user,
-            recordId: recordId,
-            validation: validation,
-          ));
+  }) => _action(
+    'Déclaration validée.',
+    () => _repository.validateAttendance(
+      user: user,
+      recordId: recordId,
+      validation: validation,
+    ),
+  );
 
   Future<bool> submitClaim({
     required Profile user,
     required String recordId,
     required String reason,
-  }) =>
-      _action('Réclamation transmise.', () async {
-        final record = _records.firstWhere(
-          (r) => r.id == recordId,
-          orElse: () => throw const RepositoryException('Déclaration introuvable.'),
-        );
-        final session = _sessions.where((s) => s.id == record.sessionId).firstOrNull;
-        if (session == null) {
-          throw const RepositoryException('Séance introuvable pour cette déclaration.');
-        }
-        final delay = DateTime.now().difference(session.startsAt).inDays;
-        if (delay > claimDelayDays) {
-          throw RepositoryException(
-            'Délai de réclamation dépassé ($claimDelayDays jours maximum).',
-          );
-        }
-        await _repository.submitClaim(user: user, recordId: recordId, reason: reason);
-      });
+  }) => _action('Réclamation transmise.', () async {
+    final record = _records.firstWhere(
+      (r) => r.id == recordId,
+      orElse: () => throw const RepositoryException('Déclaration introuvable.'),
+    );
+    final session = _sessions
+        .where((s) => s.id == record.sessionId)
+        .firstOrNull;
+    if (session == null) {
+      throw const RepositoryException(
+        'Séance introuvable pour cette déclaration.',
+      );
+    }
+    final delay = DateTime.now().difference(session.startsAt).inDays;
+    if (delay > claimDelayDays) {
+      throw RepositoryException(
+        'Délai de réclamation dépassé ($claimDelayDays jours maximum).',
+      );
+    }
+    await _repository.submitClaim(
+      user: user,
+      recordId: recordId,
+      reason: reason,
+    );
+  });
 
   Future<bool> decideClaim({
     required Profile user,
     required String claimId,
     required ClaimStatus status,
     required String note,
-  }) =>
-      _action('Décision enregistrée.', () => _repository.decideClaim(
-            user: user,
-            claimId: claimId,
-            status: status,
-            note: note,
-          ));
+  }) => _action(
+    'Décision enregistrée.',
+    () => _repository.decideClaim(
+      user: user,
+      claimId: claimId,
+      status: status,
+      note: note,
+    ),
+  );
 
   Future<bool> updateRule({
     required Profile user,
     required String key,
     required String value,
-  }) =>
-      _action('Règle mise à jour.', () => _repository.updateRule(
-            user: user,
-            key: key,
-            value: value,
-          ));
+  }) => _action(
+    'Règle mise à jour.',
+    () => _repository.updateRule(user: user, key: key, value: value),
+  );
 
   void clear() {
     _user = null;
     _classes = const [];
     _subjects = const [];
     _profiles = const [];
+    _enrollments = const [];
     _sessions = const [];
     _records = const [];
     _claims = const [];
@@ -178,10 +209,14 @@ class AttendanceProvider extends ChangeNotifier {
   }
 
   String ruleValue(String key) => _rules
-      .firstWhere((r) => r.key == key, orElse: () => InstitutionRule(key: key, value: ''))
+      .firstWhere(
+        (r) => r.key == key,
+        orElse: () => InstitutionRule(key: key, value: ''),
+      )
       .value;
 
-  int get lateThresholdMinutes => int.tryParse(ruleValue('late_threshold_minutes')) ?? 15;
+  int get lateThresholdMinutes =>
+      int.tryParse(ruleValue('late_threshold_minutes')) ?? 15;
   int get maxAbsences => int.tryParse(ruleValue('max_absences')) ?? 4;
   int get claimDelayDays => int.tryParse(ruleValue('claim_delay_days')) ?? 7;
 
@@ -199,26 +234,53 @@ class AttendanceProvider extends ChangeNotifier {
       }
     }
     return _profiles
-        .where((p) => p.role == AppRole.student && (counts[p.id] ?? 0) > maxAbsences)
+        .where(
+          (p) => p.role == AppRole.student && (counts[p.id] ?? 0) > maxAbsences,
+        )
         .map((p) => (id: p.id, name: p.fullName, count: counts[p.id]!))
         .toList();
   }
 
-  String subjectName(String id) =>
-      _subjects.firstWhere((s) => s.id == id, orElse: () => SubjectInfo(id: id, name: 'Matière', teacherId: '')).name;
+  String subjectName(String id) => _subjects
+      .firstWhere(
+        (s) => s.id == id,
+        orElse: () => SubjectInfo(id: id, name: 'Matière', teacherId: ''),
+      )
+      .name;
 
-  String className(String id) =>
-      _classes.firstWhere((c) => c.id == id, orElse: () => SchoolClass(id: id, name: 'Classe')).name;
+  String className(String id) => _classes
+      .firstWhere(
+        (c) => c.id == id,
+        orElse: () => SchoolClass(id: id, name: 'Classe'),
+      )
+      .name;
 
-  String profileName(String id) =>
-      _profiles.firstWhere((p) => p.id == id, orElse: () => Profile(id: id, fullName: 'Inconnu', role: AppRole.student)).fullName;
+  String profileName(String id) => _profiles
+      .firstWhere(
+        (p) => p.id == id,
+        orElse: () =>
+            Profile(id: id, fullName: 'Inconnu', role: AppRole.student),
+      )
+      .fullName;
+
+  /// Students enrolled in a class, from `enrollments` (same source as RLS).
+  List<Profile> studentsInClass(String classId) {
+    final ids = _enrollments
+        .where((e) => e.classId == classId)
+        .map((e) => e.studentId)
+        .toSet();
+    return _profiles.where((p) => ids.contains(p.id)).toList()
+      ..sort((a, b) => a.fullName.compareTo(b.fullName));
+  }
 
   List<AttendanceRecord> recordsForSession(String sessionId) =>
       _records.where((r) => r.sessionId == sessionId).toList();
 
   AttendanceRecord? recordFor(String sessionId, String studentId) {
     for (final record in _records) {
-      if (record.sessionId == sessionId && record.studentId == studentId) return record;
+      if (record.sessionId == sessionId && record.studentId == studentId) {
+        return record;
+      }
     }
     return null;
   }
@@ -226,20 +288,33 @@ class AttendanceProvider extends ChangeNotifier {
   List<Claim> claimsForRecord(String recordId) =>
       _claims.where((c) => c.recordId == recordId).toList();
 
-  List<ClassSession> sessionsOn(DateTime date) => _sessions.where((s) =>
-      s.startsAt.year == date.year &&
-      s.startsAt.month == date.month &&
-      s.startsAt.day == date.day).toList();
+  List<ClassSession> sessionsOn(DateTime date) => _sessions
+      .where(
+        (s) =>
+            s.startsAt.year == date.year &&
+            s.startsAt.month == date.month &&
+            s.startsAt.day == date.day,
+      )
+      .toList();
 
   List<AttendanceRecord> get pendingRecords {
     final user = _user;
     if (user == null) return const [];
     if (user.role == AppRole.director) {
-      return _records.where((r) => r.validation == ValidationStatus.pending).toList();
+      return _records
+          .where((r) => r.validation == ValidationStatus.pending)
+          .toList();
     }
-    final mySessions = _sessions.where((s) => s.teacherId == user.id).map((s) => s.id).toSet();
+    final mySessions = _sessions
+        .where((s) => s.teacherId == user.id)
+        .map((s) => s.id)
+        .toSet();
     return _records
-        .where((r) => mySessions.contains(r.sessionId) && r.validation == ValidationStatus.pending)
+        .where(
+          (r) =>
+              mySessions.contains(r.sessionId) &&
+              r.validation == ValidationStatus.pending,
+        )
         .toList();
   }
 
@@ -247,10 +322,17 @@ class AttendanceProvider extends ChangeNotifier {
     final user = _user;
     if (user == null) return const [];
     if (user.role == AppRole.director) {
-      return _claims.where((c) =>
-          c.status == ClaimStatus.escalated || c.status == ClaimStatus.pending).toList();
+      return _claims
+          .where(
+            (c) =>
+                c.status == ClaimStatus.escalated ||
+                c.status == ClaimStatus.pending,
+          )
+          .toList();
     }
-    if (user.role == AppRole.teacher) return _claims.where((c) => c.status == ClaimStatus.pending).toList();
+    if (user.role == AppRole.teacher) {
+      return _claims.where((c) => c.status == ClaimStatus.pending).toList();
+    }
     return _claims;
   }
 }

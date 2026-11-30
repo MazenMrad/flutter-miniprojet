@@ -18,6 +18,7 @@ class AuthProvider extends ChangeNotifier {
   bool get isAuthenticated => _user != null;
   bool get busy => _busy;
   String? get error => _error;
+
   /// The mode follows the repository the app was built with (see main.dart),
   /// so widget tests that inject the demo repository stay in demo mode.
   bool get isDemo => repository is DemoAttendanceRepository;
@@ -30,11 +31,17 @@ class AuthProvider extends ChangeNotifier {
     _busy = true;
     notifyListeners();
     try {
-      _user = await _profileFor(current.id, current.email ?? '', current.appMetadata['role']);
+      _user = await _profileFor(
+        current.id,
+        current.email ?? '',
+        current.appMetadata['role'],
+      );
       return true;
     } catch (e) {
       _error = e.toString();
-      if (e is RepositoryException) await Supabase.instance.client.auth.signOut();
+      if (e is RepositoryException) {
+        await Supabase.instance.client.auth.signOut();
+      }
       return false;
     } finally {
       _busy = false;
@@ -42,22 +49,32 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> signIn(String email, String password, {AppRole? demoRole}) async {
+  Future<bool> signIn(
+    String email,
+    String password, {
+    AppRole? demoRole,
+  }) async {
     _busy = true;
     _error = null;
     notifyListeners();
     try {
       if (email.trim().isEmpty || password.trim().isEmpty) {
-        throw const RepositoryException('Renseignez l’e-mail et le mot de passe.');
+        throw const RepositoryException(
+          'Renseignez l’e-mail et le mot de passe.',
+        );
       }
       if (isDemo) {
         if (password.length < 6) {
-          throw const RepositoryException('Mot de passe démo : 6 caractères minimum.');
+          throw const RepositoryException(
+            'Mot de passe démo : 6 caractères minimum.',
+          );
         }
         final role = demoRole ?? _roleFromEmail(email);
         final profiles = await repository.getProfiles();
         final matches = profiles.where((p) => p.role == role).toList();
-        if (matches.isEmpty) throw const RepositoryException('Profil introuvable.');
+        if (matches.isEmpty) {
+          throw const RepositoryException('Profil introuvable.');
+        }
         _user = matches.first;
       } else {
         final response = await Supabase.instance.client.auth.signInWithPassword(
@@ -65,9 +82,15 @@ class AuthProvider extends ChangeNotifier {
           password: password,
         );
         final authUser = response.user;
-        if (authUser == null) throw const RepositoryException('Connexion refusée.');
+        if (authUser == null) {
+          throw const RepositoryException('Connexion refusée.');
+        }
         try {
-          _user = await _profileFor(authUser.id, authUser.email ?? '', authUser.appMetadata['role']);
+          _user = await _profileFor(
+            authUser.id,
+            authUser.email ?? '',
+            authUser.appMetadata['role'],
+          );
         } on RepositoryException {
           // Do not keep a Supabase session for an account the app cannot use.
           await Supabase.instance.client.auth.signOut();
@@ -90,9 +113,18 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<Profile> _profileFor(String id, String email, Object? roleClaim) async {
+  Future<Profile> _profileFor(
+    String id,
+    String email,
+    Object? roleClaim,
+  ) async {
     final profiles = await repository.getProfiles();
-    return resolveProfile(id: id, email: email, roleClaim: roleClaim, profiles: profiles);
+    return resolveProfile(
+      id: id,
+      email: email,
+      roleClaim: roleClaim,
+      profiles: profiles,
+    );
   }
 
   /// The role always comes from the JWT `app_metadata`, because the RLS
@@ -122,8 +154,12 @@ class AuthProvider extends ChangeNotifier {
 
   AppRole _roleFromEmail(String email) {
     final value = email.toLowerCase();
-    if (value.contains('teacher') || value.contains('prof')) return AppRole.teacher;
-    if (value.contains('director') || value.contains('admin')) return AppRole.director;
+    if (value.contains('teacher') || value.contains('prof')) {
+      return AppRole.teacher;
+    }
+    if (value.contains('director') || value.contains('admin')) {
+      return AppRole.director;
+    }
     return AppRole.student;
   }
 
