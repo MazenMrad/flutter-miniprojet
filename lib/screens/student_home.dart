@@ -2,6 +2,7 @@ import 'package:absence_management/models/domain.dart';
 import 'package:absence_management/models/enums.dart';
 import 'package:absence_management/providers/attendance_provider.dart';
 import 'package:absence_management/screens/session_detail_screen.dart';
+import 'package:absence_management/widgets/info_tile.dart';
 import 'package:absence_management/widgets/status_chip.dart';
 import 'package:absence_management/widgets/theme.dart';
 import 'package:flutter/material.dart';
@@ -158,47 +159,32 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
                     break;
                   }
                 }
-                return Card(
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                      child: const Icon(
-                        Icons.school_outlined,
-                        color: AppColors.primary,
-                      ),
+                return InfoTile(
+                  leading: CircleAvatar(
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.1),
+                    child: const Icon(
+                      Icons.school_outlined,
+                      color: AppColors.primary,
                     ),
-                    title: Text(
-                      session == null
-                          ? 'Séance'
-                          : data.subjectName(session.subjectId),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: Text(
-                      session == null
-                          ? formatDate(record.declaredAt)
-                          : '${formatDate(session.startsAt)}  •  ${session.timeLabel}',
-                    ),
-                    trailing: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        StatusChip.attendance(record.status),
-                        const SizedBox(height: 4),
-                        Text(
-                          record.validation.label,
-                          style: const TextStyle(fontSize: 11),
-                        ),
-                      ],
-                    ),
-                    onTap: session == null
-                        ? null
-                        : () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  SessionDetailScreen(sessionId: session!.id),
-                            ),
-                          ),
                   ),
+                  title: session == null
+                      ? 'Séance'
+                      : data.subjectName(session.subjectId),
+                  subtitle: session == null
+                      ? formatDate(record.declaredAt)
+                      : '${formatDate(session.startsAt)}  •  ${session.timeLabel}',
+                  trailing: ChipWithCaption(
+                    chip: StatusChip.attendance(record.status),
+                    caption: record.validation.label,
+                  ),
+                  onTap: session == null
+                      ? null
+                      : () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                SessionDetailScreen(sessionId: session!.id),
+                          ),
+                        ),
                 );
               }),
           ],

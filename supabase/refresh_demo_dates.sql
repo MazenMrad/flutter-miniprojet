@@ -1,15 +1,17 @@
--- Moves the seed data (supabase/seed.sql) so its first session day is today.
--- Hours stay the same; only the day changes. Safe to run many times:
--- if the data is already on today, nothing changes.
+-- Moves the demo data (seed.sql + seed_more.sql) forward by whole weeks so
+-- that its "current week" is this week again. Weekdays and hours stay the
+-- same (a Monday 08:00 session stays on a Monday at 08:00).
 --
--- Run it in the Supabase SQL Editor on the day of a demo/presentation, so the
--- timetable for "today" is not empty and the claim delay is not over.
--- It only touches the seed rows (ids starting with 6666…, 7777…, 8888…).
+-- Run it in the Supabase SQL Editor before a demo/presentation, so the
+-- timetable for today is not empty and recent claims are still in time.
+-- Safe to run many times: within the same week, nothing changes.
+-- It only touches demo rows (ids starting with 6666…, 7777…, 8888…), and
+-- takes the first seed.sql session as its reference point.
 
 with shift as (
-  select make_interval(days => current_date - min(starts_at::date)) as delta
+  select make_interval(days => 7 * ((current_date - starts_at::date) / 7)) as delta
   from public.sessions
-  where id::text like '66666666-%'
+  where id = '66666666-6666-6666-6666-666666666661'
 ),
 moved_sessions as (
   update public.sessions s
