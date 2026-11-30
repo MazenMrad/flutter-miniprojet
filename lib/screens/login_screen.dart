@@ -60,7 +60,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.school_rounded, size: 56, color: AppColors.primary),
+                        Icon(
+                          Icons.school_rounded,
+                          size: 56,
+                          color: AppColors.primary,
+                        ),
                         const SizedBox(height: 12),
                         Text(
                           'Assiduité',
@@ -87,7 +91,12 @@ class _LoginScreenState extends State<LoginScreen> {
                               prefixIcon: Icon(Icons.person_outline),
                             ),
                             items: AppRole.values
-                                .map((r) => DropdownMenuItem(value: r, child: Text(r.label)))
+                                .map(
+                                  (r) => DropdownMenuItem(
+                                    value: r,
+                                    child: Text(r.label),
+                                  ),
+                                )
                                 .toList(),
                             onChanged: (value) {
                               setState(() {
@@ -105,7 +114,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             labelText: 'Adresse e-mail',
                             prefixIcon: Icon(Icons.mail_outline),
                           ),
-                          validator: (value) => (value ?? '').contains('@') ? null : 'E-mail invalide',
+                          validator: (value) => (value ?? '').contains('@')
+                              ? null
+                              : 'E-mail invalide',
                         ),
                         const SizedBox(height: 14),
                         TextFormField(
@@ -115,12 +126,16 @@ class _LoginScreenState extends State<LoginScreen> {
                             labelText: 'Mot de passe',
                             prefixIcon: Icon(Icons.lock_outline),
                           ),
-                          validator: (value) =>
-                              (value ?? '').length >= 6 ? null : '6 caractères minimum',
+                          validator: (value) => (value ?? '').length >= 6
+                              ? null
+                              : '6 caractères minimum',
                         ),
                         if (auth.error != null) ...[
                           const SizedBox(height: 12),
-                          Text(auth.error!, style: const TextStyle(color: AppColors.danger)),
+                          Text(
+                            auth.error!,
+                            style: const TextStyle(color: AppColors.danger),
+                          ),
                         ],
                         const SizedBox(height: 22),
                         FilledButton(
@@ -129,7 +144,9 @@ class _LoginScreenState extends State<LoginScreen> {
                               ? const SizedBox(
                                   height: 20,
                                   width: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
                                 )
                               : const Text('Se connecter'),
                         ),
@@ -138,7 +155,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           const Text(
                             'Démo : mot de passe « demo1234 ». Les données sont simulées localement.',
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 12, color: AppColors.muted),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.muted,
+                            ),
                           ),
                         ],
                       ],

@@ -58,7 +58,11 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
                     const SizedBox(height: 6),
                     Text(
                       '${(stats.rate * 100).toStringAsFixed(0)} % de présence',
-                      style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     LinearProgressIndicator(
@@ -70,7 +74,10 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
                     Text(
                       '${stats.present} présences  •  ${stats.absent} absences  •  '
                       '${stats.late} retards',
-                      style: const TextStyle(color: Colors.white70, fontSize: 13),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 13,
+                      ),
                     ),
                   ],
                 ),
@@ -79,7 +86,9 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
             const SizedBox(height: 10),
             Builder(
               builder: (context) {
-                final effective = data.records.where(data.isEffectiveAbsence).length;
+                final effective = data.records
+                    .where(data.isEffectiveAbsence)
+                    .length;
                 final over = effective > data.maxAbsences;
                 return Card(
                   color: over ? AppColors.danger.withValues(alpha: 0.1) : null,
@@ -116,14 +125,16 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
                     onSelected: (_) => setState(() => _filter = null),
                   ),
                   const SizedBox(width: 8),
-                  ...AttendanceStatus.values.map((status) => Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: FilterChip(
-                          label: Text(status.label),
-                          selected: _filter == status,
-                          onSelected: (_) => setState(() => _filter = status),
-                        ),
-                      )),
+                  ...AttendanceStatus.values.map(
+                    (status) => Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: FilterChip(
+                        label: Text(status.label),
+                        selected: _filter == status,
+                        onSelected: (_) => setState(() => _filter = status),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -134,7 +145,10 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
                 child: Center(child: CircularProgressIndicator()),
               )
             else if (records.isEmpty)
-              const EmptyState('Aucune déclaration pour ce filtre.', icon: Icons.history_toggle_off)
+              const EmptyState(
+                'Aucune déclaration pour ce filtre.',
+                icon: Icons.history_toggle_off,
+              )
             else
               ...records.map((record) {
                 ClassSession? session;
@@ -148,10 +162,15 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
                   child: ListTile(
                     leading: CircleAvatar(
                       backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                      child: const Icon(Icons.school_outlined, color: AppColors.primary),
+                      child: const Icon(
+                        Icons.school_outlined,
+                        color: AppColors.primary,
+                      ),
                     ),
                     title: Text(
-                      session == null ? 'Séance' : data.subjectName(session.subjectId),
+                      session == null
+                          ? 'Séance'
+                          : data.subjectName(session.subjectId),
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     subtitle: Text(
@@ -165,14 +184,18 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
                       children: [
                         StatusChip.attendance(record.status),
                         const SizedBox(height: 4),
-                        Text(record.validation.label, style: const TextStyle(fontSize: 11)),
+                        Text(
+                          record.validation.label,
+                          style: const TextStyle(fontSize: 11),
+                        ),
                       ],
                     ),
                     onTap: session == null
                         ? null
                         : () => Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (_) => SessionDetailScreen(sessionId: session!.id),
+                              builder: (_) =>
+                                  SessionDetailScreen(sessionId: session!.id),
                             ),
                           ),
                   ),

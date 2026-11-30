@@ -32,17 +32,19 @@ class AbsenceApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MultiProvider(
-        providers: [
-          ChangeNotifierProvider(create: (_) => AuthProvider(repository: repository)),
-          ChangeNotifierProvider(create: (_) => AttendanceProvider(repository)),
-        ],
-        child: MaterialApp(
-          title: 'Assiduité – Gestion des absences',
-          theme: AppTheme.light,
-          debugShowCheckedModeBanner: false,
-          home: const Root(),
-        ),
-      );
+    providers: [
+      ChangeNotifierProvider(
+        create: (_) => AuthProvider(repository: repository),
+      ),
+      ChangeNotifierProvider(create: (_) => AttendanceProvider(repository)),
+    ],
+    child: MaterialApp(
+      title: 'Assiduité – Gestion des absences',
+      theme: AppTheme.light,
+      debugShowCheckedModeBanner: false,
+      home: const Root(),
+    ),
+  );
 }
 
 class Root extends StatefulWidget {

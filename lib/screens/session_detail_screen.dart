@@ -21,8 +21,12 @@ class SessionDetailScreen extends StatelessWidget {
     final session = data.sessions.firstWhere(
       (s) => s.id == sessionId,
       orElse: () => ClassSession(
-        id: sessionId, subjectId: '', classId: '', teacherId: '',
-        startsAt: DateTime.now(), endsAt: DateTime.now(),
+        id: sessionId,
+        subjectId: '',
+        classId: '',
+        teacherId: '',
+        startsAt: DateTime.now(),
+        endsAt: DateTime.now(),
       ),
     );
 
@@ -61,7 +65,10 @@ class SessionDetailScreen extends StatelessWidget {
                   style: TextStyle(color: AppColors.muted, fontSize: 13),
                 ),
               ),
-              _Roster(session: session, readOnly: user?.role == AppRole.director),
+              _Roster(
+                session: session,
+                readOnly: user?.role == AppRole.director,
+              ),
             ],
           ],
         ),
@@ -81,7 +88,9 @@ class _StudentAttendance extends StatelessWidget {
     final data = context.watch<AttendanceProvider>();
     final auth = context.read<AuthProvider>();
     final record = data.recordFor(session.id, studentId);
-    final claims = record == null ? const <Claim>[] : data.claimsForRecord(record.id);
+    final claims = record == null
+        ? const <Claim>[]
+        : data.claimsForRecord(record.id);
 
     return Card(
       child: Padding(
@@ -94,33 +103,40 @@ class _StudentAttendance extends StatelessWidget {
                 if (record != null) StatusChip.attendance(record.status),
                 if (record != null) const SizedBox(width: 8),
                 if (record != null) StatusChip.validation(record.validation),
-                if (record == null) const Text('Aucune déclaration pour cette séance.'),
+                if (record == null)
+                  const Text('Aucune déclaration pour cette séance.'),
               ],
             ),
             const SizedBox(height: 16),
             Wrap(
               spacing: 8,
               children: AttendanceStatus.values
-                  .where((s) => record == null || record.validation == ValidationStatus.pending)
-                  .map((status) => ChoiceChip(
-                        label: Text(status.label),
-                        selected: record?.status == status,
-                        onSelected: (_) async {
-                          final lateMinutes = status == AttendanceStatus.late
-                              ? await showLateMinutesDialog(context)
-                              : null;
-                          if (!context.mounted) return;
-                          final ok = await data.declare(
-                            user: auth.user!,
-                            sessionId: session.id,
-                            studentId: studentId,
-                            status: status,
-                            lateMinutes: lateMinutes,
-                          );
-                          if (!context.mounted) return;
-                          _notice(context, data, ok);
-                        },
-                      ))
+                  .where(
+                    (s) =>
+                        record == null ||
+                        record.validation == ValidationStatus.pending,
+                  )
+                  .map(
+                    (status) => ChoiceChip(
+                      label: Text(status.label),
+                      selected: record?.status == status,
+                      onSelected: (_) async {
+                        final lateMinutes = status == AttendanceStatus.late
+                            ? await showLateMinutesDialog(context)
+                            : null;
+                        if (!context.mounted) return;
+                        final ok = await data.declare(
+                          user: auth.user!,
+                          sessionId: session.id,
+                          studentId: studentId,
+                          status: status,
+                          lateMinutes: lateMinutes,
+                        );
+                        if (!context.mounted) return;
+                        _notice(context, data, ok);
+                      },
+                    ),
+                  )
                   .toList(),
             ),
             if (record != null &&
@@ -146,7 +162,10 @@ class _StudentAttendance extends StatelessWidget {
     );
   }
 
-  Future<void> _claimDialog(BuildContext context, AttendanceRecord record) async {
+  Future<void> _claimDialog(
+    BuildContext context,
+    AttendanceRecord record,
+  ) async {
     final controller = TextEditingController();
     final data = context.read<AttendanceProvider>();
     final auth = context.read<AuthProvider>();
@@ -196,11 +215,11 @@ class _Roster extends StatelessWidget {
   Widget build(BuildContext context) {
     final data = context.watch<AttendanceProvider>();
     final auth = context.read<AuthProvider>();
-    final students = data.profiles
-        .where((p) => p.role == AppRole.student && p.classId == session.classId)
-        .toList();
+    final students = data.studentsInClass(session.classId);
 
-    if (students.isEmpty) return const EmptyState('Aucun étudiant inscrit dans cette classe.');
+    if (students.isEmpty) {
+      return const EmptyState('Aucun étudiant inscrit dans cette classe.');
+    }
 
     return Column(
       children: students.map((student) {
@@ -223,7 +242,9 @@ class _Roster extends StatelessWidget {
                     tooltip: 'Actions',
                     onSelected: (action) async {
                       if (action.startsWith('set:')) {
-                        final status = AttendanceStatus.from(action.substring(4));
+                        final status = AttendanceStatus.from(
+                          action.substring(4),
+                        );
                         final lateMinutes = status == AttendanceStatus.late
                             ? await showLateMinutesDialog(context)
                             : null;
@@ -248,14 +269,29 @@ class _Roster extends StatelessWidget {
                       }
                     },
                     itemBuilder: (_) => [
-                      const PopupMenuItem(value: 'set:present', child: Text('Marquer présent')),
-                      const PopupMenuItem(value: 'set:absent', child: Text('Marquer absent')),
-                      const PopupMenuItem(value: 'set:late', child: Text('Marquer retard')),
+                      const PopupMenuItem(
+                        value: 'set:present',
+                        child: Text('Marquer présent'),
+                      ),
+                      const PopupMenuItem(
+                        value: 'set:absent',
+                        child: Text('Marquer absent'),
+                      ),
+                      const PopupMenuItem(
+                        value: 'set:late',
+                        child: Text('Marquer retard'),
+                      ),
                       if (record != null) const PopupMenuDivider(),
                       if (record != null)
-                        const PopupMenuItem(value: 'approved', child: Text('Valider')),
+                        const PopupMenuItem(
+                          value: 'approved',
+                          child: Text('Valider'),
+                        ),
                       if (record != null)
-                        const PopupMenuItem(value: 'rejected', child: Text('Rejeter')),
+                        const PopupMenuItem(
+                          value: 'rejected',
+                          child: Text('Rejeter'),
+                        ),
                     ],
                   ),
           ),
@@ -270,8 +306,10 @@ void _notice(BuildContext context, AttendanceProvider data, bool ok) {
   if (message == null || !context.mounted) return;
   ScaffoldMessenger.of(context)
     ..clearSnackBars()
-    ..showSnackBar(SnackBar(
-      content: Text(message),
-      backgroundColor: ok ? AppColors.success : AppColors.danger,
-    ));
+    ..showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: ok ? AppColors.success : AppColors.danger,
+      ),
+    );
 }

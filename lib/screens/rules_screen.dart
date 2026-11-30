@@ -26,26 +26,36 @@ class RulesScreen extends StatelessWidget {
               style: TextStyle(color: AppColors.muted),
             ),
             const SizedBox(height: 12),
-            ...data.rules.map((rule) => Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.rule_outlined, color: AppColors.primary),
-                    title: Text(rule.description ?? rule.key),
-                    subtitle: Text('${rule.key} = ${rule.value}'),
-                    trailing: IconButton(
-                      tooltip: 'Modifier',
-                      icon: const Icon(Icons.edit_outlined),
-                      onPressed: () => _edit(context, rule, auth.user!),
-                    ),
+            ...data.rules.map(
+              (rule) => Card(
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.rule_outlined,
+                    color: AppColors.primary,
                   ),
-                )),
-            if (data.rules.isEmpty) const EmptyState('Aucune règle configurée.'),
+                  title: Text(rule.description ?? rule.key),
+                  subtitle: Text('${rule.key} = ${rule.value}'),
+                  trailing: IconButton(
+                    tooltip: 'Modifier',
+                    icon: const Icon(Icons.edit_outlined),
+                    onPressed: () => _edit(context, rule, auth.user!),
+                  ),
+                ),
+              ),
+            ),
+            if (data.rules.isEmpty)
+              const EmptyState('Aucune règle configurée.'),
           ],
         ),
       ),
     );
   }
 
-  Future<void> _edit(BuildContext context, InstitutionRule rule, Profile user) async {
+  Future<void> _edit(
+    BuildContext context,
+    InstitutionRule rule,
+    Profile user,
+  ) async {
     final controller = TextEditingController(text: rule.value);
     final data = context.read<AttendanceProvider>();
     final ok = await showDialog<bool>(
@@ -76,10 +86,16 @@ class RulesScreen extends StatelessWidget {
         value: controller.text.trim(),
       );
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(saved ? data.notice ?? 'Règle enregistrée.' : data.error ?? 'Erreur'),
-        backgroundColor: saved ? AppColors.success : AppColors.danger,
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            saved
+                ? data.notice ?? 'Règle enregistrée.'
+                : data.error ?? 'Erreur',
+          ),
+          backgroundColor: saved ? AppColors.success : AppColors.danger,
+        ),
+      );
     }
   }
 }

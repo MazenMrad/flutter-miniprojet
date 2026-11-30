@@ -14,18 +14,18 @@ class Profile {
   });
 
   factory Profile.fromMap(Map<String, dynamic> map) => Profile(
-        id: map['id'] as String,
-        fullName: map['full_name'] as String? ?? 'Sans nom',
-        role: AppRole.from(map['role']),
-        classId: nullableString(map['class_id']),
-      );
+    id: map['id'] as String,
+    fullName: map['full_name'] as String? ?? 'Sans nom',
+    role: AppRole.from(map['role']),
+    classId: nullableString(map['class_id']),
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'full_name': fullName,
-        'role': role.name,
-        'class_id': classId,
-      };
+    'id': id,
+    'full_name': fullName,
+    'role': role.name,
+    'class_id': classId,
+  };
 }
 
 class SchoolClass {
@@ -36,10 +36,10 @@ class SchoolClass {
   const SchoolClass({required this.id, required this.name, this.level});
 
   factory SchoolClass.fromMap(Map<String, dynamic> map) => SchoolClass(
-        id: map['id'] as String,
-        name: map['name'] as String? ?? '',
-        level: nullableString(map['level']),
-      );
+    id: map['id'] as String,
+    name: map['name'] as String? ?? '',
+    level: nullableString(map['level']),
+  );
 
   Map<String, dynamic> toMap() => {'id': id, 'name': name, 'level': level};
 }
@@ -58,18 +58,18 @@ class SubjectInfo {
   });
 
   factory SubjectInfo.fromMap(Map<String, dynamic> map) => SubjectInfo(
-        id: map['id'] as String,
-        name: map['name'] as String? ?? '',
-        code: nullableString(map['code']),
-        teacherId: map['teacher_id'] as String? ?? '',
-      );
+    id: map['id'] as String,
+    name: map['name'] as String? ?? '',
+    code: nullableString(map['code']),
+    teacherId: map['teacher_id'] as String? ?? '',
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'name': name,
-        'code': code,
-        'teacher_id': teacherId,
-      };
+    'id': id,
+    'name': name,
+    'code': code,
+    'teacher_id': teacherId,
+  };
 }
 
 class ClassSession {
@@ -98,26 +98,26 @@ class ClassSession {
       ' – ${endsAt.hour.toString().padLeft(2, '0')}:${endsAt.minute.toString().padLeft(2, '0')}';
 
   factory ClassSession.fromMap(Map<String, dynamic> map) => ClassSession(
-        id: map['id'] as String,
-        subjectId: map['subject_id'] as String? ?? '',
-        classId: map['class_id'] as String? ?? '',
-        teacherId: map['teacher_id'] as String? ?? '',
-        startsAt: parseDate(map['starts_at']),
-        endsAt: parseDate(map['ends_at']),
-        room: nullableString(map['room']),
-        status: SessionStatus.from(map['status']),
-      );
+    id: map['id'] as String,
+    subjectId: map['subject_id'] as String? ?? '',
+    classId: map['class_id'] as String? ?? '',
+    teacherId: map['teacher_id'] as String? ?? '',
+    startsAt: parseDate(map['starts_at']),
+    endsAt: parseDate(map['ends_at']),
+    room: nullableString(map['room']),
+    status: SessionStatus.from(map['status']),
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'subject_id': subjectId,
-        'class_id': classId,
-        'teacher_id': teacherId,
-        'starts_at': startsAt.toIso8601String(),
-        'ends_at': endsAt.toIso8601String(),
-        'room': room,
-        'status': status.name,
-      };
+    'id': id,
+    'subject_id': subjectId,
+    'class_id': classId,
+    'teacher_id': teacherId,
+    'starts_at': startsAt.toIso8601String(),
+    'ends_at': endsAt.toIso8601String(),
+    'room': room,
+    'status': status.name,
+  };
 }
 
 class AttendanceRecord {
@@ -156,23 +156,23 @@ class AttendanceRecord {
     DateTime? validatedAt,
     String? note,
     int? lateMinutes,
-  }) =>
-      AttendanceRecord(
-        id: id,
-        sessionId: sessionId,
-        studentId: studentId,
-        status: status ?? this.status,
-        source: source,
-        declaredBy: declaredBy,
-        declaredAt: declaredAt,
-        validation: validation ?? this.validation,
-        validatedBy: validatedBy ?? this.validatedBy,
-        validatedAt: validatedAt ?? this.validatedAt,
-        note: note ?? this.note,
-        lateMinutes: lateMinutes ?? this.lateMinutes,
-      );
+  }) => AttendanceRecord(
+    id: id,
+    sessionId: sessionId,
+    studentId: studentId,
+    status: status ?? this.status,
+    source: source,
+    declaredBy: declaredBy,
+    declaredAt: declaredAt,
+    validation: validation ?? this.validation,
+    validatedBy: validatedBy ?? this.validatedBy,
+    validatedAt: validatedAt ?? this.validatedAt,
+    note: note ?? this.note,
+    lateMinutes: lateMinutes ?? this.lateMinutes,
+  );
 
-  factory AttendanceRecord.fromMap(Map<String, dynamic> map) => AttendanceRecord(
+  factory AttendanceRecord.fromMap(Map<String, dynamic> map) =>
+      AttendanceRecord(
         id: map['id'] as String,
         sessionId: map['session_id'] as String? ?? '',
         studentId: map['student_id'] as String? ?? '',
@@ -182,25 +182,29 @@ class AttendanceRecord {
         declaredAt: parseDate(map['declared_at']),
         validation: ValidationStatus.from(map['validation']),
         validatedBy: nullableString(map['validated_by']),
-        validatedAt: map['validated_at'] == null ? null : parseDate(map['validated_at']),
+        validatedAt: map['validated_at'] == null
+            ? null
+            : parseDate(map['validated_at']),
         note: nullableString(map['note']),
-        lateMinutes: map['late_minutes'] == null ? null : (map['late_minutes'] as num).toInt(),
+        lateMinutes: map['late_minutes'] == null
+            ? null
+            : (map['late_minutes'] as num).toInt(),
       );
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'session_id': sessionId,
-        'student_id': studentId,
-        'status': status.name,
-        'source': source,
-        'declared_by': declaredBy,
-        'declared_at': declaredAt.toIso8601String(),
-        'validation': validation.name,
-        'validated_by': validatedBy,
-        'validated_at': validatedAt?.toIso8601String(),
-        'note': note,
-        'late_minutes': lateMinutes,
-      };
+    'id': id,
+    'session_id': sessionId,
+    'student_id': studentId,
+    'status': status.name,
+    'source': source,
+    'declared_by': declaredBy,
+    'declared_at': declaredAt.toIso8601String(),
+    'validation': validation.name,
+    'validated_by': validatedBy,
+    'validated_at': validatedAt?.toIso8601String(),
+    'note': note,
+    'late_minutes': lateMinutes,
+  };
 }
 
 class Claim {
@@ -226,42 +230,46 @@ class Claim {
     this.decisionNote,
   });
 
-  Claim copyWith({ClaimStatus? status, String? decidedBy, DateTime? decidedAt, String? decisionNote}) =>
-      Claim(
-        id: id,
-        recordId: recordId,
-        studentId: studentId,
-        reason: reason,
-        status: status ?? this.status,
-        createdAt: createdAt,
-        decidedBy: decidedBy ?? this.decidedBy,
-        decidedAt: decidedAt ?? this.decidedAt,
-        decisionNote: decisionNote ?? this.decisionNote,
-      );
+  Claim copyWith({
+    ClaimStatus? status,
+    String? decidedBy,
+    DateTime? decidedAt,
+    String? decisionNote,
+  }) => Claim(
+    id: id,
+    recordId: recordId,
+    studentId: studentId,
+    reason: reason,
+    status: status ?? this.status,
+    createdAt: createdAt,
+    decidedBy: decidedBy ?? this.decidedBy,
+    decidedAt: decidedAt ?? this.decidedAt,
+    decisionNote: decisionNote ?? this.decisionNote,
+  );
 
   factory Claim.fromMap(Map<String, dynamic> map) => Claim(
-        id: map['id'] as String,
-        recordId: map['record_id'] as String? ?? '',
-        studentId: map['student_id'] as String? ?? '',
-        reason: map['reason'] as String? ?? '',
-        status: ClaimStatus.from(map['status']),
-        createdAt: parseDate(map['created_at']),
-        decidedBy: nullableString(map['decided_by']),
-        decidedAt: map['decided_at'] == null ? null : parseDate(map['decided_at']),
-        decisionNote: nullableString(map['decision_note']),
-      );
+    id: map['id'] as String,
+    recordId: map['record_id'] as String? ?? '',
+    studentId: map['student_id'] as String? ?? '',
+    reason: map['reason'] as String? ?? '',
+    status: ClaimStatus.from(map['status']),
+    createdAt: parseDate(map['created_at']),
+    decidedBy: nullableString(map['decided_by']),
+    decidedAt: map['decided_at'] == null ? null : parseDate(map['decided_at']),
+    decisionNote: nullableString(map['decision_note']),
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'record_id': recordId,
-        'student_id': studentId,
-        'reason': reason,
-        'status': status.dbValue,
-        'created_at': createdAt.toIso8601String(),
-        'decided_by': decidedBy,
-        'decided_at': decidedAt?.toIso8601String(),
-        'decision_note': decisionNote,
-      };
+    'id': id,
+    'record_id': recordId,
+    'student_id': studentId,
+    'reason': reason,
+    'status': status.dbValue,
+    'created_at': createdAt.toIso8601String(),
+    'decided_by': decidedBy,
+    'decided_at': decidedAt?.toIso8601String(),
+    'decision_note': decisionNote,
+  };
 }
 
 class AuditEntry {
@@ -284,14 +292,14 @@ class AuditEntry {
   });
 
   factory AuditEntry.fromMap(Map<String, dynamic> map) => AuditEntry(
-        id: map['id'].toString(),
-        entityType: map['entity_type'] as String? ?? '',
-        entityId: map['entity_id'] as String? ?? '',
-        action: map['action'] as String? ?? '',
-        actorId: nullableString(map['actor_id']),
-        details: (map['details'] as Map?)?.cast<String, dynamic>() ?? const {},
-        createdAt: parseDate(map['created_at']),
-      );
+    id: map['id'].toString(),
+    entityType: map['entity_type'] as String? ?? '',
+    entityId: map['entity_id'] as String? ?? '',
+    action: map['action'] as String? ?? '',
+    actorId: nullableString(map['actor_id']),
+    details: (map['details'] as Map?)?.cast<String, dynamic>() ?? const {},
+    createdAt: parseDate(map['created_at']),
+  );
 }
 
 class InstitutionRule {
@@ -299,19 +307,23 @@ class InstitutionRule {
   final String value;
   final String? description;
 
-  const InstitutionRule({required this.key, required this.value, this.description});
+  const InstitutionRule({
+    required this.key,
+    required this.value,
+    this.description,
+  });
 
   factory InstitutionRule.fromMap(Map<String, dynamic> map) => InstitutionRule(
-        key: map['key'] as String,
-        value: map['value'] as String? ?? '',
-        description: nullableString(map['description']),
-      );
+    key: map['key'] as String,
+    value: map['value'] as String? ?? '',
+    description: nullableString(map['description']),
+  );
 
   Map<String, dynamic> toMap() => {
-        'key': key,
-        'value': value,
-        'description': description,
-      };
+    'key': key,
+    'value': value,
+    'description': description,
+  };
 }
 
 class AttendanceStats {
@@ -352,11 +364,30 @@ class AttendanceStats {
       absent: count(AttendanceStatus.absent),
       late: count(AttendanceStatus.late),
       excused: count(AttendanceStatus.excused),
-      pendingValidation:
-          records.where((r) => r.validation == ValidationStatus.pending).length,
-      pendingClaims: claims.where((c) => c.status == ClaimStatus.pending).length,
-      escalatedClaims: claims.where((c) => c.status == ClaimStatus.escalated).length,
+      pendingValidation: records
+          .where((r) => r.validation == ValidationStatus.pending)
+          .length,
+      pendingClaims: claims
+          .where((c) => c.status == ClaimStatus.pending)
+          .length,
+      escalatedClaims: claims
+          .where((c) => c.status == ClaimStatus.escalated)
+          .length,
       studentCount: studentCount,
     );
   }
+}
+
+/// A student's membership in a class (`public.enrollments`). This is the only
+/// source of truth for "who is in which class"; `profiles.class_id` is legacy.
+class Enrollment {
+  final String studentId;
+  final String classId;
+
+  const Enrollment({required this.studentId, required this.classId});
+
+  factory Enrollment.fromMap(Map<String, dynamic> map) => Enrollment(
+    studentId: map['student_id'] as String,
+    classId: map['class_id'] as String,
+  );
 }

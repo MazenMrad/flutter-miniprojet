@@ -30,7 +30,10 @@ class ClaimsScreen extends StatelessWidget {
                 builder: (_) => const _NewClaimDialog(),
               ),
             ),
-          IconButton(onPressed: data.refresh, icon: const Icon(Icons.refresh_outlined)),
+          IconButton(
+            onPressed: data.refresh,
+            icon: const Icon(Icons.refresh_outlined),
+          ),
         ],
       ),
       body: RefreshIndicator(
@@ -51,7 +54,10 @@ class ClaimsScreen extends StatelessWidget {
                 child: Center(child: CircularProgressIndicator()),
               )
             else if (claims.isEmpty)
-              const EmptyState('Aucune réclamation à afficher.', icon: Icons.mark_chat_read_outlined)
+              const EmptyState(
+                'Aucune réclamation à afficher.',
+                icon: Icons.mark_chat_read_outlined,
+              )
             else
               ...claims.map((claim) => _ClaimCard(claim: claim, user: user)),
           ],
@@ -73,11 +79,17 @@ class _ClaimCard extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(status == ClaimStatus.escalated ? 'Transmettre au directeur' : 'Motiver la décision'),
+        title: Text(
+          status == ClaimStatus.escalated
+              ? 'Transmettre au directeur'
+              : 'Motiver la décision',
+        ),
         content: TextField(
           controller: controller,
           maxLines: 3,
-          decoration: const InputDecoration(labelText: 'Commentaire (facultatif)'),
+          decoration: const InputDecoration(
+            labelText: 'Commentaire (facultatif)',
+          ),
         ),
         actions: [
           TextButton(
@@ -99,16 +111,24 @@ class _ClaimCard extends StatelessWidget {
       note: controller.text,
     );
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(saved ? data.notice ?? 'Décision enregistrée.' : data.error ?? 'Erreur'),
-      backgroundColor: saved ? AppColors.success : AppColors.danger,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          saved
+              ? data.notice ?? 'Décision enregistrée.'
+              : data.error ?? 'Erreur',
+        ),
+        backgroundColor: saved ? AppColors.success : AppColors.danger,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final data = context.watch<AttendanceProvider>();
-    final record = data.records.where((r) => r.id == claim.recordId).firstOrNull;
+    final record = data.records
+        .where((r) => r.id == claim.recordId)
+        .firstOrNull;
     var sessionTitle = 'Séance';
     if (record != null) {
       for (final session in data.sessions) {
@@ -119,9 +139,12 @@ class _ClaimCard extends StatelessWidget {
       }
     }
 
-    final canTeacherAct = user.role == AppRole.teacher && claim.status == ClaimStatus.pending;
-    final canDirectorAct = user.role == AppRole.director &&
-        (claim.status == ClaimStatus.escalated || claim.status == ClaimStatus.pending);
+    final canTeacherAct =
+        user.role == AppRole.teacher && claim.status == ClaimStatus.pending;
+    final canDirectorAct =
+        user.role == AppRole.director &&
+        (claim.status == ClaimStatus.escalated ||
+            claim.status == ClaimStatus.pending);
 
     return Card(
       child: Padding(
@@ -134,7 +157,10 @@ class _ClaimCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     sessionTitle,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                    ),
                   ),
                 ),
                 StatusChip.claim(claim.status),
@@ -155,7 +181,10 @@ class _ClaimCard extends StatelessWidget {
                   color: AppColors.background,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text('Décision : ${claim.decisionNote}', style: const TextStyle(fontSize: 13)),
+                child: Text(
+                  'Décision : ${claim.decisionNote}',
+                  style: const TextStyle(fontSize: 13),
+                ),
               ),
             ],
             if (canTeacherAct || canDirectorAct) ...[
@@ -221,11 +250,13 @@ class _NewClaimDialogState extends State<_NewClaimDialog> {
     final data = context.watch<AttendanceProvider>();
     final auth = context.read<AuthProvider>();
     final eligible = data.records
-        .where((r) =>
-            r.studentId == auth.user!.id &&
-            r.status == AttendanceStatus.absent &&
-            r.validation == ValidationStatus.approved &&
-            data.claimsForRecord(r.id).isEmpty)
+        .where(
+          (r) =>
+              r.studentId == auth.user!.id &&
+              r.status == AttendanceStatus.absent &&
+              r.validation == ValidationStatus.approved &&
+              data.claimsForRecord(r.id).isEmpty,
+        )
         .toList();
 
     return AlertDialog(
@@ -236,11 +267,15 @@ class _NewClaimDialogState extends State<_NewClaimDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (eligible.isEmpty)
-              const Text('Aucune absence validée ne peut être contestée pour le moment.')
+              const Text(
+                'Aucune absence validée ne peut être contestée pour le moment.',
+              )
             else
               DropdownButtonFormField<String>(
                 initialValue: _recordId,
-                decoration: const InputDecoration(labelText: 'Absence contestée'),
+                decoration: const InputDecoration(
+                  labelText: 'Absence contestée',
+                ),
                 items: eligible.map((r) {
                   ClassSession? session;
                   for (final s in data.sessions) {
@@ -257,7 +292,9 @@ class _NewClaimDialogState extends State<_NewClaimDialog> {
             TextField(
               controller: _reason,
               maxLines: 4,
-              decoration: const InputDecoration(labelText: 'Motif de la contestation'),
+              decoration: const InputDecoration(
+                labelText: 'Motif de la contestation',
+              ),
             ),
           ],
         ),
@@ -268,7 +305,10 @@ class _NewClaimDialogState extends State<_NewClaimDialog> {
           child: const Text('Annuler'),
         ),
         FilledButton(
-          onPressed: eligible.isEmpty || _recordId == null || _reason.text.trim().length < 5
+          onPressed:
+              eligible.isEmpty ||
+                  _recordId == null ||
+                  _reason.text.trim().length < 5
               ? null
               : () async {
                   final ok = await data.submitClaim(
@@ -278,10 +318,18 @@ class _NewClaimDialogState extends State<_NewClaimDialog> {
                   );
                   if (!context.mounted) return;
                   Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                    content: Text(ok ? data.notice ?? 'Réclamation envoyée.' : data.error ?? 'Erreur'),
-                    backgroundColor: ok ? AppColors.success : AppColors.danger,
-                  ));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        ok
+                            ? data.notice ?? 'Réclamation envoyée.'
+                            : data.error ?? 'Erreur',
+                      ),
+                      backgroundColor: ok
+                          ? AppColors.success
+                          : AppColors.danger,
+                    ),
+                  );
                 },
           child: const Text('Envoyer'),
         ),

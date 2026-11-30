@@ -15,7 +15,10 @@ class DirectorHomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Supervision'),
         actions: [
-          IconButton(onPressed: data.refresh, icon: const Icon(Icons.refresh_outlined)),
+          IconButton(
+            onPressed: data.refresh,
+            icon: const Icon(Icons.refresh_outlined),
+          ),
         ],
       ),
       body: RefreshIndicator(
@@ -68,7 +71,10 @@ class DirectorHomeScreen extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Taux de présence', style: Theme.of(context).textTheme.titleMedium),
+                        Text(
+                          'Taux de présence',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
                         Text(
                           '${(stats.rate * 100).toStringAsFixed(1)} %',
                           style: const TextStyle(
@@ -98,12 +104,35 @@ class DirectorHomeScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Répartition', style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      'Répartition',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                     const SizedBox(height: 16),
-                    _Bar(label: 'Présents', value: stats.present, total: stats.totalRecords, color: AppColors.success),
-                    _Bar(label: 'Absents', value: stats.absent, total: stats.totalRecords, color: AppColors.danger),
-                    _Bar(label: 'Retards', value: stats.late, total: stats.totalRecords, color: AppColors.warning),
-                    _Bar(label: 'Excusés', value: stats.excused, total: stats.totalRecords, color: AppColors.primary),
+                    _Bar(
+                      label: 'Présents',
+                      value: stats.present,
+                      total: stats.totalRecords,
+                      color: AppColors.success,
+                    ),
+                    _Bar(
+                      label: 'Absents',
+                      value: stats.absent,
+                      total: stats.totalRecords,
+                      color: AppColors.danger,
+                    ),
+                    _Bar(
+                      label: 'Retards',
+                      value: stats.late,
+                      total: stats.totalRecords,
+                      color: AppColors.warning,
+                    ),
+                    _Bar(
+                      label: 'Excusés',
+                      value: stats.excused,
+                      total: stats.totalRecords,
+                      color: AppColors.primary,
+                    ),
                   ],
                 ),
               ),
@@ -117,7 +146,10 @@ class DirectorHomeScreen extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.warning_amber_outlined, color: AppColors.warning),
+                        const Icon(
+                          Icons.warning_amber_outlined,
+                          color: AppColors.warning,
+                        ),
                         const SizedBox(width: 8),
                         Text(
                           'Seuil d’absences (${data.maxAbsences})',
@@ -127,19 +159,24 @@ class DirectorHomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     if (data.studentsOverAbsenceLimit().isEmpty)
-                      const Text('Aucun étudiant ne dépasse le seuil.',
-                          style: TextStyle(color: AppColors.muted))
+                      const Text(
+                        'Aucun étudiant ne dépasse le seuil.',
+                        style: TextStyle(color: AppColors.muted),
+                      )
                     else
                       ...data.studentsOverAbsenceLimit().map(
-                            (item) => Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 3),
-                              child: Text('${item.name} : ${item.count} absences'),
-                            ),
-                          ),
+                        (item) => Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 3),
+                          child: Text('${item.name} : ${item.count} absences'),
+                        ),
+                      ),
                     const SizedBox(height: 6),
                     Text(
                       'Retards comptés comme absences au-delà de ${data.lateThresholdMinutes} min.',
-                      style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.muted,
+                      ),
                     ),
                   ],
                 ),
@@ -152,7 +189,10 @@ class DirectorHomeScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Réclamations', style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      'Réclamations',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                     const SizedBox(height: 12),
                     Text('En attente enseignant : ${stats.pendingClaims}'),
                     Text('Transmises au directeur : ${stats.escalatedClaims}'),
@@ -182,26 +222,41 @@ class _MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: 160,
-        child: Card(
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(icon, color: color),
-                const SizedBox(height: 8),
-                Text(value, style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: color)),
-                Text(label, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-              ],
+    width: 160,
+    child: Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: color),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
             ),
-          ),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 12, color: AppColors.muted),
+            ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _Bar extends StatelessWidget {
-  const _Bar({required this.label, required this.value, required this.total, required this.color});
+  const _Bar({
+    required this.label,
+    required this.value,
+    required this.total,
+    required this.color,
+  });
 
   final String label;
   final int value;
@@ -210,23 +265,23 @@ class _Bar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [Text(label), Text('$value')],
-            ),
-            const SizedBox(height: 4),
-            LinearProgressIndicator(
-              value: total == 0 ? 0 : value / total,
-              minHeight: 8,
-              backgroundColor: color.withValues(alpha: 0.12),
-              color: color,
-              borderRadius: BorderRadius.circular(6),
-            ),
-          ],
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [Text(label), Text('$value')],
         ),
-      );
+        const SizedBox(height: 4),
+        LinearProgressIndicator(
+          value: total == 0 ? 0 : value / total,
+          minHeight: 8,
+          backgroundColor: color.withValues(alpha: 0.12),
+          color: color,
+          borderRadius: BorderRadius.circular(6),
+        ),
+      ],
+    ),
+  );
 }

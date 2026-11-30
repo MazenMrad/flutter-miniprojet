@@ -44,7 +44,10 @@ class _TimetableScreenState extends State<TimetableScreen> {
       appBar: AppBar(
         title: const Text('Emploi du temps'),
         actions: [
-          IconButton(onPressed: _pickDate, icon: const Icon(Icons.calendar_month_outlined)),
+          IconButton(
+            onPressed: _pickDate,
+            icon: const Icon(Icons.calendar_month_outlined),
+          ),
         ],
       ),
       body: RefreshIndicator(
@@ -60,7 +63,8 @@ class _TimetableScreenState extends State<TimetableScreen> {
                 separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
                   final day = _week[index];
-                  final active = day.day == _selected.day &&
+                  final active =
+                      day.day == _selected.day &&
                       day.month == _selected.month &&
                       day.year == _selected.year;
                   return SizedBox(
@@ -69,8 +73,14 @@ class _TimetableScreenState extends State<TimetableScreen> {
                       label: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(_weekday(day.weekday), style: const TextStyle(fontSize: 11)),
-                          Text('${day.day}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                          Text(
+                            _weekday(day.weekday),
+                            style: const TextStyle(fontSize: 11),
+                          ),
+                          Text(
+                            '${day.day}',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
                         ],
                       ),
                       selected: active,
@@ -94,7 +104,10 @@ class _TimetableScreenState extends State<TimetableScreen> {
                 child: Center(child: CircularProgressIndicator()),
               )
             else if (sessions.isEmpty)
-              const EmptyState('Aucune séance ce jour.', icon: Icons.event_busy_outlined)
+              const EmptyState(
+                'Aucune séance ce jour.',
+                icon: Icons.event_busy_outlined,
+              )
             else
               ...sessions.map((session) {
                 final count = data.recordsForSession(session.id).length;
@@ -122,12 +135,16 @@ class _TimetableScreenState extends State<TimetableScreen> {
                       children: [
                         StatusChip.session(session.status),
                         const SizedBox(height: 4),
-                        Text('$count présence(s)', style: const TextStyle(fontSize: 11)),
+                        Text(
+                          '$count présence(s)',
+                          style: const TextStyle(fontSize: 11),
+                        ),
                       ],
                     ),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (_) => SessionDetailScreen(sessionId: session.id),
+                        builder: (_) =>
+                            SessionDetailScreen(sessionId: session.id),
                       ),
                     ),
                   ),
@@ -140,12 +157,12 @@ class _TimetableScreenState extends State<TimetableScreen> {
   }
 
   String _weekday(int weekday) => switch (weekday) {
-        1 => 'Lun',
-        2 => 'Mar',
-        3 => 'Mer',
-        4 => 'Jeu',
-        5 => 'Ven',
-        6 => 'Sam',
-        _ => 'Dim',
-      };
+    1 => 'Lun',
+    2 => 'Mar',
+    3 => 'Mer',
+    4 => 'Jeu',
+    5 => 'Ven',
+    6 => 'Sam',
+    _ => 'Dim',
+  };
 }
