@@ -1,5 +1,6 @@
 import 'package:absence_management/providers/attendance_provider.dart';
 import 'package:absence_management/screens/session_detail_screen.dart';
+import 'package:absence_management/widgets/info_tile.dart';
 import 'package:absence_management/widgets/status_chip.dart';
 import 'package:absence_management/widgets/theme.dart';
 import 'package:flutter/material.dart';
@@ -84,6 +85,9 @@ class _TimetableScreenState extends State<TimetableScreen> {
                         ],
                       ),
                       selected: active,
+                      // The chip is only 62 px wide: a checkmark would push
+                      // the day name and number out.
+                      showCheckmark: false,
                       onSelected: (_) => setState(() => _selected = day),
                     ),
                   );
@@ -111,41 +115,27 @@ class _TimetableScreenState extends State<TimetableScreen> {
             else
               ...sessions.map((session) {
                 final count = data.recordsForSession(session.id).length;
-                return Card(
-                  child: ListTile(
-                    leading: Container(
-                      width: 5,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
+                return InfoTile(
+                  leading: Container(
+                    width: 5,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(4),
                     ),
-                    title: Text(
-                      data.subjectName(session.subjectId),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: Text(
+                  ),
+                  title: data.subjectName(session.subjectId),
+                  subtitle:
                       '${session.timeLabel}  •  ${data.className(session.classId)}'
                       '${session.room == null ? '' : '  •  ${session.room}'}',
-                    ),
-                    trailing: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        StatusChip.session(session.status),
-                        const SizedBox(height: 4),
-                        Text(
-                          '$count présence(s)',
-                          style: const TextStyle(fontSize: 11),
-                        ),
-                      ],
-                    ),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            SessionDetailScreen(sessionId: session.id),
-                      ),
+                  trailing: ChipWithCaption(
+                    chip: StatusChip.session(session.status),
+                    caption: '$count présence(s)',
+                  ),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          SessionDetailScreen(sessionId: session.id),
                     ),
                   ),
                 );

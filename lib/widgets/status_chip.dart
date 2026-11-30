@@ -72,8 +72,17 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
-      Text(title, style: Theme.of(context).textTheme.titleLarge),
-      ?action,
+      // Flexible + ellipsis: on narrow screens the title shrinks instead of
+      // pushing [action] off the screen.
+      Flexible(
+        child: Text(
+          title,
+          style: Theme.of(context).textTheme.titleLarge,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+      if (action != null) ...[const SizedBox(width: 12), action!],
     ],
   );
 }

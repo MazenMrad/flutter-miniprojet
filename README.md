@@ -30,7 +30,7 @@ Les données sont en mémoire. Choisissez un profil sur l'écran de connexion et
 ## Base de données
 
 1. Appliquer `supabase/migrations/202611240001_initial_schema.sql` , `202611240002_late_minutes.sql`, `202611300001_review_fixes.sql` puis `202611300002_integrity_rules.sql` dans le SQL Editor du projet.
-2. (Optionnel, environnement de développement) appliquer `supabase/seed.sql`. Les séances du seed sont datées du jour de l'import : avant une démonstration, exécuter `supabase/refresh_demo_dates.sql` pour les ramener à aujourd'hui (les heures restent identiques, le script peut être relancé sans risque).
+2. (Optionnel, environnement de développement) appliquer `supabase/seed.sql`, puis `supabase/seed_more.sql` pour un jeu de données complet : 4 classes, 7 enseignants, 8 matières, 40 élèves, 4 semaines d'emploi du temps (~240 séances), ~1 300 présences et 25 réclamations à toutes les étapes. Deux élèves dépassent le seuil d'absences pour illustrer l'alerte du directeur. Avant une démonstration, exécuter `supabase/refresh_demo_dates.sql` : il décale ces données par semaines entières pour que la semaine en cours soit de nouveau « cette semaine » (jours et heures conservés, relançable sans risque).
 3. Créer les comptes Auth et attribuer le rôle dans **`app_metadata`**, jamais `user_metadata` (modifiable par l'utilisateur) :
 
 ```sql
