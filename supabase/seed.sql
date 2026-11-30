@@ -1,15 +1,37 @@
 -- Development seed data. Run after the initial migration on a local/dev project only.
 -- Passwords: demo1234. Roles are stored in app_metadata, never user_metadata.
 
-insert into auth.users (id, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
-values
-  ('22222222-2222-2222-2222-222222222221', 'student@demo.school', crypt('demo1234', gen_salt('bf')), now(), '{"provider":"email","providers":["email"],"role":"student"}', '{"name":"Lina Benali"}'),
-  ('22222222-2222-2222-2222-222222222222', 'student2@demo.school', crypt('demo1234', gen_salt('bf')), now(), '{"provider":"email","providers":["email"],"role":"student"}', '{"name":"Karim Sassi"}'),
-  ('22222222-2222-2222-2222-222222222223', 'student3@demo.school', crypt('demo1234', gen_salt('bf')), now(), '{"provider":"email","providers":["email"],"role":"student"}', '{"name":"Nour Gharbi"}'),
-  ('33333333-3333-3333-3333-333333333331', 'teacher@demo.school', crypt('demo1234', gen_salt('bf')), now(), '{"provider":"email","providers":["email"],"role":"teacher"}', '{"name":"Mme Chatbouri"}'),
-  ('33333333-3333-3333-3333-333333333332', 'teacher2@demo.school', crypt('demo1234', gen_salt('bf')), now(), '{"provider":"email","providers":["email"],"role":"teacher"}', '{"name":"M. Ferjani"}'),
-  ('44444444-4444-4444-4444-444444444441', 'director@demo.school', crypt('demo1234', gen_salt('bf')), now(), '{"provider":"email","providers":["email"],"role":"director"}', '{"name":"M. Directeur"}')
+-- Supabase Auth (GoTrue) needs instance_id, aud, role, non-null token columns
+-- and a matching auth.identities row, or email/password sign-in fails.
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+)
+select
+  '00000000-0000-0000-0000-000000000000', u.id::uuid, 'authenticated', 'authenticated', u.email,
+  crypt('demo1234', gen_salt('bf')), now(),
+  jsonb_build_object('provider', 'email', 'providers', jsonb_build_array('email'), 'role', u.app_role),
+  jsonb_build_object('name', u.full_name), now(), now(),
+  '', '', '', ''
+from (values
+  ('22222222-2222-2222-2222-222222222221', 'student@demo.school', 'student', 'Lina Benali'),
+  ('22222222-2222-2222-2222-222222222222', 'student2@demo.school', 'student', 'Karim Sassi'),
+  ('22222222-2222-2222-2222-222222222223', 'student3@demo.school', 'student', 'Nour Gharbi'),
+  ('33333333-3333-3333-3333-333333333331', 'teacher@demo.school', 'teacher', 'Mme Chatbouri'),
+  ('33333333-3333-3333-3333-333333333332', 'teacher2@demo.school', 'teacher', 'M. Ferjani'),
+  ('44444444-4444-4444-4444-444444444441', 'director@demo.school', 'director', 'M. Directeur')
+) as u (id, email, app_role, full_name)
 on conflict (id) do nothing;
+
+insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+select
+  u.id::text, u.id,
+  jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true),
+  'email', now(), now(), now()
+from auth.users u
+where u.email like '%@demo.school'
+on conflict (provider_id, provider) do nothing;
 
 insert into public.school_classes (id, name, level) values
   ('11111111-1111-1111-1111-111111111111', '2nde A', 'Lycée'),
