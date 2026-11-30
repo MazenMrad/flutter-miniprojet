@@ -63,6 +63,80 @@ void main() {
     expect(decided.decisionNote, 'Certificat accepté');
   });
 
+  test('accepted claim excuses the absence so it no longer counts', () async {
+    final repo = DemoAttendanceRepository();
+    final provider = AttendanceProvider(repo);
+    final director = (await repo.getProfiles()).firstWhere((p) => p.role == AppRole.director);
+    await provider.load(director);
+    final before = provider.records.firstWhere((r) => r.id == 'r1');
+    expect(provider.isEffectiveAbsence(before), isTrue);
+
+    await provider.decideClaim(
+      user: director,
+      claimId: 'claim-1',
+      status: ClaimStatus.directorApproved,
+      note: 'Certificat accepté',
+    );
+    final after = provider.records.firstWhere((r) => r.id == 'r1');
+    expect(after.status, AttendanceStatus.excused);
+    expect(provider.isEffectiveAbsence(after), isFalse);
+  });
+
+  test('rejected claim keeps the absence', () async {
+    final repo = DemoAttendanceRepository();
+    final director = (await repo.getProfiles()).firstWhere((p) => p.role == AppRole.director);
+    await repo.decideClaim(
+      user: director,
+      claimId: 'claim-1',
+      status: ClaimStatus.directorRejected,
+      note: 'Pas de justificatif',
+    );
+    final record = (await repo.getAllRecords()).firstWhere((r) => r.id == 'r1');
+    expect(record.status, AttendanceStatus.absent);
+  });
+
+  test('teacher cannot overwrite a final director decision', () async {
+    final repo = DemoAttendanceRepository();
+    final profiles = await repo.getProfiles();
+    final teacher = profiles.firstWhere((p) => p.id == 'teacher-1');
+    final director = profiles.firstWhere((p) => p.role == AppRole.director);
+    await repo.decideClaim(
+      user: director,
+      claimId: 'claim-1',
+      status: ClaimStatus.directorRejected,
+      note: '',
+    );
+    expect(
+      () => repo.decideClaim(
+        user: teacher,
+        claimId: 'claim-1',
+        status: ClaimStatus.teacherApproved,
+        note: '',
+      ),
+      throwsA(isA<Exception>()),
+    );
+  });
+
+  test('director cannot change a claim already decided', () async {
+    final repo = DemoAttendanceRepository();
+    final director = (await repo.getProfiles()).firstWhere((p) => p.role == AppRole.director);
+    await repo.decideClaim(
+      user: director,
+      claimId: 'claim-1',
+      status: ClaimStatus.directorRejected,
+      note: '',
+    );
+    expect(
+      () => repo.decideClaim(
+        user: director,
+        claimId: 'claim-1',
+        status: ClaimStatus.directorApproved,
+        note: '',
+      ),
+      throwsA(isA<Exception>()),
+    );
+  });
+
   test('every write is recorded in the audit log', () async {
     final repo = DemoAttendanceRepository();
     final profiles = await repo.getProfiles();

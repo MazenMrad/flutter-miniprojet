@@ -12,6 +12,10 @@ class SupabaseAttendanceRepository implements AttendanceRepository {
     try {
       return await body();
     } on PostgrestException catch (e) {
+      // PGRST116: `.single()` got no row, usually because RLS blocked the update.
+      if (e.code == 'PGRST116') {
+        throw const RepositoryException('Action non autorisée ou déjà traitée.');
+      }
       throw RepositoryException(e.message);
     }
   }

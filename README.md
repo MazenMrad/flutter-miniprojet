@@ -25,7 +25,7 @@ Utiliser la **publishable key**, jamais la service role key. La dépendance est 
 
 ## Base de données
 
-1. Appliquer `supabase/migrations/202611240001_initial_schema.sql` puis `202611240002_late_minutes.sql` dans le SQL Editor du projet.
+1. Appliquer `supabase/migrations/202611240001_initial_schema.sql` , `202611240002_late_minutes.sql` puis `202611300001_review_fixes.sql` dans le SQL Editor du projet.
 2. (Optionnel, environnement de développement) appliquer `supabase/seed.sql`.
 3. Créer les comptes Auth et attribuer le rôle dans **`app_metadata`**, jamais `user_metadata` (modifiable par l'utilisateur) :
 
