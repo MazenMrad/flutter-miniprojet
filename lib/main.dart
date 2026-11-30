@@ -78,7 +78,7 @@ class _RootState extends State<Root> {
     }
 
     if (!auth.isAuthenticated) {
-      if (auth.busy && !AppConfig.hasBackend) {
+      if (auth.busy && auth.isDemo) {
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       }
       return const LoginScreen();

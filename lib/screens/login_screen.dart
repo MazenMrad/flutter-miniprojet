@@ -1,4 +1,3 @@
-import 'package:absence_management/config.dart';
 import 'package:absence_management/models/enums.dart';
 import 'package:absence_management/providers/auth_provider.dart';
 import 'package:absence_management/widgets/theme.dart';
@@ -77,7 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 8),
                         Chip(
                           avatar: const Icon(Icons.cloud_outlined, size: 16),
-                          label: Text('Mode ${AppConfig.modeLabel}'),
+                          label: Text('Mode ${auth.modeLabel}'),
                         ),
                         const SizedBox(height: 22),
                         if (auth.isDemo) ...[

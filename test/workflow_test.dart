@@ -1,4 +1,6 @@
+import 'package:absence_management/models/domain.dart';
 import 'package:absence_management/models/enums.dart';
+import 'package:absence_management/services/attendance_repository.dart';
 import 'package:absence_management/providers/attendance_provider.dart';
 import 'package:absence_management/providers/auth_provider.dart';
 import 'package:absence_management/services/demo_repository.dart';
@@ -63,6 +65,80 @@ void main() {
     expect(decided.decisionNote, 'Certificat accepté');
   });
 
+  test('accepted claim excuses the absence so it no longer counts', () async {
+    final repo = DemoAttendanceRepository();
+    final provider = AttendanceProvider(repo);
+    final director = (await repo.getProfiles()).firstWhere((p) => p.role == AppRole.director);
+    await provider.load(director);
+    final before = provider.records.firstWhere((r) => r.id == 'r1');
+    expect(provider.isEffectiveAbsence(before), isTrue);
+
+    await provider.decideClaim(
+      user: director,
+      claimId: 'claim-1',
+      status: ClaimStatus.directorApproved,
+      note: 'Certificat accepté',
+    );
+    final after = provider.records.firstWhere((r) => r.id == 'r1');
+    expect(after.status, AttendanceStatus.excused);
+    expect(provider.isEffectiveAbsence(after), isFalse);
+  });
+
+  test('rejected claim keeps the absence', () async {
+    final repo = DemoAttendanceRepository();
+    final director = (await repo.getProfiles()).firstWhere((p) => p.role == AppRole.director);
+    await repo.decideClaim(
+      user: director,
+      claimId: 'claim-1',
+      status: ClaimStatus.directorRejected,
+      note: 'Pas de justificatif',
+    );
+    final record = (await repo.getAllRecords()).firstWhere((r) => r.id == 'r1');
+    expect(record.status, AttendanceStatus.absent);
+  });
+
+  test('teacher cannot overwrite a final director decision', () async {
+    final repo = DemoAttendanceRepository();
+    final profiles = await repo.getProfiles();
+    final teacher = profiles.firstWhere((p) => p.id == 'teacher-1');
+    final director = profiles.firstWhere((p) => p.role == AppRole.director);
+    await repo.decideClaim(
+      user: director,
+      claimId: 'claim-1',
+      status: ClaimStatus.directorRejected,
+      note: '',
+    );
+    expect(
+      () => repo.decideClaim(
+        user: teacher,
+        claimId: 'claim-1',
+        status: ClaimStatus.teacherApproved,
+        note: '',
+      ),
+      throwsA(isA<Exception>()),
+    );
+  });
+
+  test('director cannot change a claim already decided', () async {
+    final repo = DemoAttendanceRepository();
+    final director = (await repo.getProfiles()).firstWhere((p) => p.role == AppRole.director);
+    await repo.decideClaim(
+      user: director,
+      claimId: 'claim-1',
+      status: ClaimStatus.directorRejected,
+      note: '',
+    );
+    expect(
+      () => repo.decideClaim(
+        user: director,
+        claimId: 'claim-1',
+        status: ClaimStatus.directorApproved,
+        note: '',
+      ),
+      throwsA(isA<Exception>()),
+    );
+  });
+
   test('every write is recorded in the audit log', () async {
     final repo = DemoAttendanceRepository();
     final profiles = await repo.getProfiles();
@@ -82,6 +158,47 @@ void main() {
     expect(auth.user?.role, AppRole.teacher);
     await auth.signOut();
     expect(auth.isAuthenticated, false);
+  });
+
+  test('role comes from app_metadata, not from profiles.role', () {
+    const profiles = [
+      Profile(id: 'u1', fullName: 'Lina Benali', role: AppRole.director, classId: 'c1'),
+    ];
+    final user = AuthProvider.resolveProfile(
+      id: 'u1',
+      email: 'lina@school.tn',
+      roleClaim: 'student',
+      profiles: profiles,
+    );
+    expect(user.role, AppRole.student);
+    expect(user.fullName, 'Lina Benali');
+    expect(user.classId, 'c1');
+  });
+
+  test('account without a valid role in app_metadata is refused', () {
+    for (final claim in [null, '', 'admin']) {
+      expect(
+        () => AuthProvider.resolveProfile(
+          id: 'u1',
+          email: 'x@school.tn',
+          roleClaim: claim,
+          profiles: const [],
+        ),
+        throwsA(isA<RepositoryException>()),
+        reason: 'claim: $claim',
+      );
+    }
+  });
+
+  test('account without a profile row uses the e-mail as name', () {
+    final user = AuthProvider.resolveProfile(
+      id: 'u2',
+      email: 'karim@school.tn',
+      roleClaim: 'teacher',
+      profiles: const [],
+    );
+    expect(user.role, AppRole.teacher);
+    expect(user.fullName, 'karim');
   });
 
   test('teacher can correct a declaration that was already validated', () async {

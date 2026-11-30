@@ -8,6 +8,16 @@ class DemoAttendanceRepository implements AttendanceRepository {
     _seed();
   }
 
+  static const _teacherDecisions = {
+    ClaimStatus.teacherApproved,
+    ClaimStatus.teacherRejected,
+    ClaimStatus.escalated,
+  };
+  static const _directorDecisions = {
+    ClaimStatus.directorApproved,
+    ClaimStatus.directorRejected,
+  };
+
   final _uuid = const Uuid();
   final List<SchoolClass> _classes = [];
   final List<Profile> _profiles = [];
@@ -276,14 +286,50 @@ class DemoAttendanceRepository implements AttendanceRepository {
     }
     final index = _claims.indexWhere((c) => c.id == claimId);
     if (index == -1) throw const RepositoryException('Réclamation introuvable.');
-    final updated = _claims[index].copyWith(
+    final current = _claims[index];
+    final recordIndex = _records.indexWhere((r) => r.id == current.recordId);
+
+    // Same rules as the RLS policies in 202611300001_review_fixes.sql.
+    if (user.role == AppRole.teacher) {
+      final sessionId = recordIndex == -1 ? null : _records[recordIndex].sessionId;
+      final ownsSession = _sessions.any((s) => s.id == sessionId && s.teacherId == user.id);
+      if (!ownsSession) {
+        throw const RepositoryException('Cette réclamation ne concerne pas vos séances.');
+      }
+      if (current.status != ClaimStatus.pending) {
+        throw const RepositoryException('Cette réclamation a déjà été traitée.');
+      }
+      if (!_teacherDecisions.contains(status)) {
+        throw const RepositoryException('Décision réservée au directeur.');
+      }
+    } else {
+      if (current.status != ClaimStatus.pending && current.status != ClaimStatus.escalated) {
+        throw const RepositoryException('Cette réclamation a déjà été tranchée.');
+      }
+      if (!_directorDecisions.contains(status)) {
+        throw const RepositoryException('Décision non valide pour le directeur.');
+      }
+    }
+
+    final trimmedNote = note.trim();
+    final updated = current.copyWith(
       status: status,
       decidedBy: user.id,
       decidedAt: DateTime.now(),
-      decisionNote: note.trim().isEmpty ? null : note.trim(),
+      decisionNote: trimmedNote.isEmpty ? null : trimmedNote,
     );
     _claims[index] = updated;
     _log('claim', claimId, 'UPDATE', user);
+
+    // An accepted claim excuses the contested absence.
+    final accepted = status == ClaimStatus.teacherApproved || status == ClaimStatus.directorApproved;
+    if (accepted && recordIndex != -1) {
+      _records[recordIndex] = _records[recordIndex].copyWith(
+        status: AttendanceStatus.excused,
+        note: trimmedNote.isEmpty ? 'Réclamation acceptée' : trimmedNote,
+      );
+      _log('attendance_record', current.recordId, 'UPDATE', user);
+    }
     return updated;
   }
 
