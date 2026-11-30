@@ -31,6 +31,7 @@ class AuthProvider extends ChangeNotifier {
       return true;
     } catch (e) {
       _error = e.toString();
+      if (e is RepositoryException) await Supabase.instance.client.auth.signOut();
       return false;
     } finally {
       _busy = false;
@@ -62,7 +63,13 @@ class AuthProvider extends ChangeNotifier {
         );
         final authUser = response.user;
         if (authUser == null) throw const RepositoryException('Connexion refusée.');
-        _user = await _profileFor(authUser.id, authUser.email ?? '', authUser.appMetadata['role']);
+        try {
+          _user = await _profileFor(authUser.id, authUser.email ?? '', authUser.appMetadata['role']);
+        } on RepositoryException {
+          // Do not keep a Supabase session for an account the app cannot use.
+          await Supabase.instance.client.auth.signOut();
+          rethrow;
+        }
       }
       return true;
     } on RepositoryException catch (e) {
@@ -82,13 +89,31 @@ class AuthProvider extends ChangeNotifier {
 
   Future<Profile> _profileFor(String id, String email, Object? roleClaim) async {
     final profiles = await repository.getProfiles();
-    for (final profile in profiles) {
-      if (profile.id == id) return profile;
+    return resolveProfile(id: id, email: email, roleClaim: roleClaim, profiles: profiles);
+  }
+
+  /// The role always comes from the JWT `app_metadata`, because the RLS
+  /// policies use it (`public.current_app_role()`). `profiles.role` is only
+  /// display data, so the UI can never show screens the database will refuse.
+  @visibleForTesting
+  static Profile resolveProfile({
+    required String id,
+    required String email,
+    required Object? roleClaim,
+    required List<Profile> profiles,
+  }) {
+    final role = AppRole.values.where((r) => r.name == roleClaim).firstOrNull;
+    if (role == null) {
+      throw const RepositoryException(
+        'Aucun rôle attribué à ce compte. Contactez l’administration.',
+      );
     }
+    final profile = profiles.where((p) => p.id == id).firstOrNull;
     return Profile(
       id: id,
-      fullName: email.split('@').first,
-      role: AppRole.from(roleClaim),
+      fullName: profile?.fullName ?? email.split('@').first,
+      role: role,
+      classId: profile?.classId,
     );
   }
 

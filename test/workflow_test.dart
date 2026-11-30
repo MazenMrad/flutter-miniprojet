@@ -1,4 +1,6 @@
+import 'package:absence_management/models/domain.dart';
 import 'package:absence_management/models/enums.dart';
+import 'package:absence_management/services/attendance_repository.dart';
 import 'package:absence_management/providers/attendance_provider.dart';
 import 'package:absence_management/providers/auth_provider.dart';
 import 'package:absence_management/services/demo_repository.dart';
@@ -156,6 +158,47 @@ void main() {
     expect(auth.user?.role, AppRole.teacher);
     await auth.signOut();
     expect(auth.isAuthenticated, false);
+  });
+
+  test('role comes from app_metadata, not from profiles.role', () {
+    const profiles = [
+      Profile(id: 'u1', fullName: 'Lina Benali', role: AppRole.director, classId: 'c1'),
+    ];
+    final user = AuthProvider.resolveProfile(
+      id: 'u1',
+      email: 'lina@school.tn',
+      roleClaim: 'student',
+      profiles: profiles,
+    );
+    expect(user.role, AppRole.student);
+    expect(user.fullName, 'Lina Benali');
+    expect(user.classId, 'c1');
+  });
+
+  test('account without a valid role in app_metadata is refused', () {
+    for (final claim in [null, '', 'admin']) {
+      expect(
+        () => AuthProvider.resolveProfile(
+          id: 'u1',
+          email: 'x@school.tn',
+          roleClaim: claim,
+          profiles: const [],
+        ),
+        throwsA(isA<RepositoryException>()),
+        reason: 'claim: $claim',
+      );
+    }
+  });
+
+  test('account without a profile row uses the e-mail as name', () {
+    final user = AuthProvider.resolveProfile(
+      id: 'u2',
+      email: 'karim@school.tn',
+      roleClaim: 'teacher',
+      profiles: const [],
+    );
+    expect(user.role, AppRole.teacher);
+    expect(user.fullName, 'karim');
   });
 
   test('teacher can correct a declaration that was already validated', () async {
