@@ -1,7 +1,7 @@
-import 'package:absence_management/config.dart';
 import 'package:absence_management/models/domain.dart';
 import 'package:absence_management/models/enums.dart';
 import 'package:absence_management/services/attendance_repository.dart';
+import 'package:absence_management/services/demo_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -18,7 +18,10 @@ class AuthProvider extends ChangeNotifier {
   bool get isAuthenticated => _user != null;
   bool get busy => _busy;
   String? get error => _error;
-  bool get isDemo => !AppConfig.hasBackend;
+  /// The mode follows the repository the app was built with (see main.dart),
+  /// so widget tests that inject the demo repository stay in demo mode.
+  bool get isDemo => repository is DemoAttendanceRepository;
+  String get modeLabel => isDemo ? 'Démonstration' : 'Supabase';
 
   Future<bool> restoreSession() async {
     if (isDemo) return false;

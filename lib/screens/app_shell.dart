@@ -1,4 +1,3 @@
-import 'package:absence_management/config.dart';
 import 'package:absence_management/models/enums.dart';
 import 'package:absence_management/providers/auth_provider.dart';
 import 'package:absence_management/providers/attendance_provider.dart';
@@ -87,7 +86,7 @@ class _AppShellState extends State<AppShell> {
                           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
                         ),
                         Text(
-                          '${user.role.label}  •  Mode ${AppConfig.modeLabel}',
+                          '${user.role.label}  •  Mode ${auth.modeLabel}',
                           style: const TextStyle(color: Colors.white70, fontSize: 11),
                         ),
                       ],

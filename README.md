@@ -2,26 +2,30 @@
 
 Application Flutter pour étudiants, enseignants et direction. Elle couvre la consultation de l'assiduité, l'auto-déclaration, la validation, les réclamations avec escalade, l'emploi du temps, les statistiques et un journal d'audit.
 
-## Démarrage sans backend
+## Démarrage (Supabase)
 
 ```bash
 flutter pub get
-flutter run
+flutter run -d chrome
 ```
 
-Le mode démonstration est activé automatiquement quand `SUPABASE_URL` ou `SUPABASE_KEY` est absent. Choisissez un profil sur l'écran de connexion et utilisez `demo1234`.
+L'URL du projet et la **publishable key** sont des valeurs par défaut dans `lib/config.dart`. Cette clé est publique par conception (elle est incluse dans chaque build web) ; les données sont protégées par RLS. Ne jamais y mettre la clé secrète ni la service role key.
 
-## Connexion à Supabase
-
-Passer la configuration au build (jamais de clé secrète dans le code source) :
+Pour utiliser un autre projet Supabase :
 
 ```bash
-flutter run ^
+flutter run -d chrome ^
   --dart-define=SUPABASE_URL=https://<ref>.supabase.co ^
   --dart-define=SUPABASE_KEY=<publishable-key>
 ```
 
-Utiliser la **publishable key**, jamais la service role key. La dépendance est volontairement limitée à `supabase_flutter` v2 (`^2.9.0`) ; la v3 apporte des changements cassants.
+## Mode démonstration (sans backend)
+
+```bash
+flutter run -d chrome --dart-define=DEMO=true
+```
+
+Les données sont en mémoire. Choisissez un profil sur l'écran de connexion et utilisez `demo1234`. Les tests (`flutter test`) utilisent toujours le dépôt de démonstration. La dépendance est volontairement limitée à `supabase_flutter` v2 (`^2.9.0`) ; la v3 apporte des changements cassants.
 
 ## Base de données
 
